@@ -242,3 +242,4 @@ def load_and_validate_contract(
         actuator_status=actuator_status,
         sim_only=sim_only,
     )
+

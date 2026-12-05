@@ -122,3 +122,4 @@ class OnnxPolicyRunner:
         if self.action_clip is not None:
             out = np.clip(out, self.action_clip[0], self.action_clip[1])
         return out[0] if squeeze else out
+

@@ -106,3 +106,4 @@ class ActionPipeline:
 
         self.prev_targets[:] = processed
         return processed.copy()
+

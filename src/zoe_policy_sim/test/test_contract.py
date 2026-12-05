@@ -76,3 +76,4 @@ def test_name_based_reordering():
     reordered = contract.reorder_to_target(vec, leg_grouped)
     # In contract order, index 1 is NCCUP1_joint, index 7 is NTHIGH1_joint, index 13 is NFOOT1_joint
     assert reordered[0:3] == [1.0, 7.0, 13.0]
+

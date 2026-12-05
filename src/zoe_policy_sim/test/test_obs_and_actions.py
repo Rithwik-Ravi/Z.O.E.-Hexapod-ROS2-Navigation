@@ -123,3 +123,4 @@ def test_command_handler_training_bounds_slew_and_timeout():
     c_timeout = ch.step(now_sec=1.51)
     assert np.allclose(ch.target_cmd, [0.0, 0.0, 0.0], atol=1e-6)
     assert np.allclose(c_timeout, [0.0, 0.0, 0.0], atol=1e-6)
+

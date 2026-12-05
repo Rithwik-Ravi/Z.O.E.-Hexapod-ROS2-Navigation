@@ -57,3 +57,4 @@ def test_onnx_parity_with_reference_rollout():
     pred = runner(ref['obs'])
     max_err = float(np.max(np.abs(pred - ref['actions'])))
     assert max_err <= 1e-4
+

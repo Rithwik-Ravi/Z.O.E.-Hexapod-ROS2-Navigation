@@ -111,3 +111,4 @@ def build_observation(
     if obs.shape != (63,):
         raise ValueError(f'Expected 63-D observation, got {obs.shape}')
     return obs
+
