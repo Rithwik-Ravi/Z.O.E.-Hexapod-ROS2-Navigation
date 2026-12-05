@@ -295,7 +295,7 @@
     <child link="NCCUP6" />
     <axis xyz="-7.888609052210118e-31 5.861007214749287e-15 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH6_joint" type="revolute">
     <origin xyz="0.0008702799999999389 -0.03875736000000011 0.018624999999999774" rpy="-1.5707963267948897 1.1142121630843386e-30 -5.551115123089713e-17" />
@@ -303,7 +303,7 @@
     <child link="NTHIGH6" />
     <axis xyz="0.866025 5.506726728835446e-16 0.4999999999999934" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP1_joint" type="revolute">
     <origin xyz="0.0531500045597 0.0920585004042 -0.00105000417742" rpy="-4.56335677842e-15 -5.77489445153e-15 3.14159265359" />
@@ -311,7 +311,7 @@
     <child link="NCCUP1" />
     <axis xyz="-7.888609052210118e-31 3.9600792171485774e-15 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH1_joint" type="revolute">
     <origin xyz="-0.03312971999999995 -0.020132360000000064 0.01862499999999992" rpy="-1.5707963267948915 -5.6903234891095395e-31 -5.551115123104624e-17" />
@@ -319,7 +319,7 @@
     <child link="NTHIGH1" />
     <axis xyz="0.866025 -5.506726728835432e-16 -0.5000000000000067" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP5_joint" type="revolute">
     <origin xyz="-0.10629999544 4.04251285779e-10 -0.00105000417742" rpy="-1.01064309961e-15 -5.77489445153e-15 3.14159265359" />
@@ -327,7 +327,7 @@
     <child link="NCCUP5" />
     <axis xyz="-7.888609052210118e-31 5.412337245047767e-16 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH5_joint" type="revolute">
     <origin xyz="0.03399999999999988 -0.018625000000000013 0.01862499999999999" rpy="-1.570796326794895 3.944304526105059e-30 4.641293127303414e-31" />
@@ -335,7 +335,7 @@
     <child link="NTHIGH5" />
     <axis xyz="-1.0515682036756624e-31 1.1013453457670833e-15 1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP4_joint" type="revolute">
     <origin xyz="-0.0531499954403 -0.0920584995957 -0.00105000417742" rpy="4.56335677842e-15 -5.77489445153e-15 3.14159265359" />
@@ -343,7 +343,7 @@
     <child link="NCCUP4" />
     <axis xyz="-7.888609052210118e-31 -4.882317095065649e-15 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH4_joint" type="revolute">
     <origin xyz="0.03312972999999989 0.0201323600000001 0.018624999999999902" rpy="-1.5707963267949003 7.370771189612703e-30 5.551115123135023e-17" />
@@ -351,7 +351,7 @@
     <child link="NTHIGH4" />
     <axis xyz="-0.8660249999999998 5.506726728835415e-16 0.5000000000000066" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP3_joint" type="revolute">
     <origin xyz="0.0531500045597 -0.0920584995957 -0.00105000417742" rpy="6.78380282767e-15 -5.77489445153e-15 3.14159265359" />
@@ -359,7 +359,7 @@
     <child link="NCCUP3" />
     <axis xyz="-7.888609052210118e-31 -7.311258893503044e-15 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH3_joint" type="revolute">
     <origin xyz="-0.0008702700000000086 0.03875736000000014 0.018624999999999718" rpy="-1.5707963267949028 -1.960726317535002e-30 5.551115123124512e-17" />
@@ -367,7 +367,7 @@
     <child link="NTHIGH3" />
     <axis xyz="-0.866025 -5.5067267288354185e-16 -0.49999999999999334" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP2_joint" type="revolute">
     <origin xyz="0.10630000456 4.04249922425e-10 -0.00135000417742" rpy="-3.14159265359 -5.77489445153e-15 3.14159265359" />
@@ -375,7 +375,7 @@
     <child link="NCCUP2" />
     <axis xyz="7.888609052210118e-31 -2.7061686225238486e-15 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH2_joint" type="revolute">
     <origin xyz="-0.03400000000000004 -0.01862500000000005 -0.01862499999999995" rpy="1.570796326794895 -7.888609052210136e-31 -6.395995332105156e-31" />
@@ -383,7 +383,7 @@
     <child link="NTHIGH2" />
     <axis xyz="-7.031340011261229e-32 -1.1013453457670837e-15 -1.0" />
     <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT6_joint" type="revolute">
     <origin xyz="0.03771264999999951 -7.105427357601002e-17 -0.06532023" rpy="-8.360100362276959e-13 9.328925583418363e-10 3.141592653589793" />
@@ -391,7 +391,7 @@
     <child link="NFOOT6" />
     <axis xyz="0.8660250004664463 4.1855569078673145e-13 -0.4999999991920917" />
     <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT1_joint" type="revolute">
     <origin xyz="-0.037712650000000514 -7.105427357601002e-17 -0.06532023000000005" rpy="-8.360100362276958e-13 9.328925583418363e-10 3.141592653589793" />
@@ -399,7 +399,7 @@
     <child link="NFOOT1" />
     <axis xyz="0.8660249995335536 -4.185556907867313e-13 0.5000000008079081" />
     <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT2_joint" type="revolute">
     <origin xyz="-0.07542530000000001 0.0 0.0" rpy="-8.360089296512482e-13 2.798688455638104e-09 3.141592653589793" />
@@ -407,7 +407,7 @@
     <child link="NFOOT2" />
     <axis xyz="-2.798688455638104e-09 -8.371102749970152e-13 1.0" />
     <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT3_joint" type="revolute">
     <origin xyz="-0.03771265999999951 7.105427357601002e-17 0.06532023999999999" rpy="-8.360100362276958e-13 9.328924473195339e-10 3.141592653589793" />
@@ -415,7 +415,7 @@
     <child link="NFOOT3" />
     <axis xyz="-0.8660250004664463 -4.185556907867314e-13 0.49999999919209176" />
     <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT4_joint" type="revolute">
     <origin xyz="0.03771265000000053 7.105427357601002e-17 0.06532023999999996" rpy="-8.360089296512483e-13 2.7986883446158014e-09 3.141592653589793" />
@@ -423,7 +423,7 @@
     <child link="NFOOT4" />
     <axis xyz="-0.8660249986006558 4.185551374985076e-13 -0.5000000024237342" />
     <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT5_joint" type="revolute">
     <origin xyz="0.07542530999999997 0.0 0.0" rpy="-8.360089296512483e-13 2.798688455638104e-09 3.141592653589793" />
@@ -431,7 +431,7 @@
     <child link="NFOOT5" />
     <axis xyz="2.798688455638104e-09 8.371102749970153e-13 -1.0" />
     <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
-    <dynamics damping="0" friction="0" />
+    <dynamics damping="1.6" friction="0" />
   </joint>
   <gazebo reference="base_link">
     <collision name="base_link_belly_collision">
@@ -447,8 +447,8 @@
       <surface>
         <friction>
           <ode>
-            <mu>1</mu>
-            <mu2>1</mu2>
+            <mu>0.5</mu>
+            <mu2>0.5</mu2>
           </ode>
         </friction>
         <bounce>
@@ -465,8 +465,8 @@
       <surface>
         <friction>
           <ode>
-            <mu>1</mu>
-            <mu2>1</mu2>
+            <mu>0.5</mu>
+            <mu2>0.5</mu2>
           </ode>
         </friction>
         <bounce>
@@ -483,8 +483,8 @@
       <surface>
         <friction>
           <ode>
-            <mu>1</mu>
-            <mu2>1</mu2>
+            <mu>0.5</mu>
+            <mu2>0.5</mu2>
           </ode>
         </friction>
         <bounce>
@@ -501,8 +501,8 @@
       <surface>
         <friction>
           <ode>
-            <mu>1</mu>
-            <mu2>1</mu2>
+            <mu>0.5</mu>
+            <mu2>0.5</mu2>
           </ode>
         </friction>
         <bounce>
@@ -519,8 +519,8 @@
       <surface>
         <friction>
           <ode>
-            <mu>1</mu>
-            <mu2>1</mu2>
+            <mu>0.5</mu>
+            <mu2>0.5</mu2>
           </ode>
         </friction>
         <bounce>
@@ -537,8 +537,8 @@
       <surface>
         <friction>
           <ode>
-            <mu>1</mu>
-            <mu2>1</mu2>
+            <mu>0.5</mu>
+            <mu2>0.5</mu2>
           </ode>
         </friction>
         <bounce>
@@ -576,7 +576,7 @@
       <plugin>ign_ros2_control/IgnitionSystem</plugin>
     </hardware>
     <joint name="NCCUP6_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -584,7 +584,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NCCUP1_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -592,7 +592,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NCCUP5_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -600,7 +600,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NCCUP4_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -608,7 +608,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NCCUP3_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -616,7 +616,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NCCUP2_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -624,7 +624,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NTHIGH6_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -632,7 +632,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NTHIGH1_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -640,7 +640,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NTHIGH5_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -648,7 +648,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NTHIGH4_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -656,7 +656,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NTHIGH3_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -664,7 +664,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NTHIGH2_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">0</param>
       </state_interface>
@@ -672,7 +672,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NFOOT6_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">-1.57079637051</param>
       </state_interface>
@@ -680,7 +680,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NFOOT1_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">-1.57079637051</param>
       </state_interface>
@@ -688,7 +688,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NFOOT5_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">-1.57079637051</param>
       </state_interface>
@@ -696,7 +696,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NFOOT4_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">-1.57079637051</param>
       </state_interface>
@@ -704,7 +704,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NFOOT3_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">-1.57079637051</param>
       </state_interface>
@@ -712,7 +712,7 @@
       <state_interface name="effort" />
     </joint>
     <joint name="NFOOT2_joint">
-      <command_interface name="position" />
+      <command_interface name="effort" />
       <state_interface name="position">
         <param name="initial_value">-1.57079637051</param>
       </state_interface>

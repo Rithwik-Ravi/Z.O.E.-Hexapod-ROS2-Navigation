@@ -1,0 +1,56 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    zoe_pd_controller:
+      type: zoe_pd_controller/ZoePDController
+
+zoe_pd_controller:
+  ros__parameters:
+    joints:
+      - NCCUP6_joint
+      - NCCUP1_joint
+      - NCCUP5_joint
+      - NCCUP4_joint
+      - NCCUP3_joint
+      - NCCUP2_joint
+      - NTHIGH6_joint
+      - NTHIGH1_joint
+      - NTHIGH5_joint
+      - NTHIGH4_joint
+      - NTHIGH3_joint
+      - NTHIGH2_joint
+      - NFOOT6_joint
+      - NFOOT1_joint
+      - NFOOT5_joint
+      - NFOOT4_joint
+      - NFOOT3_joint
+      - NFOOT2_joint
+    default_positions:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - -1.5707963267948966
+      - -1.5707963267948966
+      - -1.5707963267948966
+      - -1.5707963267948966
+      - -1.5707963267948966
+      - -1.5707963267948966
+    kp: 16.0
+    kd: 0.0
+    implicit_kd: 1.6
+    effort_limit: 2.5
+    velocity_limit: 4.71
+

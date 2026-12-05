@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <sdf version="1.8">
   <world name="flat_policy_world">
-    <!-- 1 ms physics step (required for 1 kHz ros2_control & stiff foot contact) -->
-    <physics name="1ms" type="dart">
-      <max_step_size>0.001</max_step_size>
+    <!-- 0.5 ms physics step (aligns DART implicit-damping conditioning with PhysX) -->
+    <physics name="0.5ms" type="dart">
+      <max_step_size>0.0005</max_step_size>
       <real_time_factor>1.0</real_time_factor>
     </physics>
 

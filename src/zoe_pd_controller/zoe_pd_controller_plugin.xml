@@ -1,0 +1,11 @@
+<library path="zoe_pd_controller">
+  <class name="zoe_pd_controller/ZoePDController"
+         type="zoe_pd_controller::ZoePDController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      1 kHz effort-interface PD controller with torque and velocity limit clamping
+      matching the Z.O.E. Isaac Lab ImplicitActuator model.
+    </description>
+  </class>
+</library>
+

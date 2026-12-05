@@ -24,6 +24,7 @@
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>position_controllers</exec_depend>
+  <exec_depend>zoe_pd_controller</exec_depend>
 
   <test_depend>python3-pytest</test_depend>
 
