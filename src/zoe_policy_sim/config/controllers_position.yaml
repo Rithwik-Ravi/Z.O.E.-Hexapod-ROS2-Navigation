@@ -1,0 +1,32 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    zoe_position_controller:
+      type: position_controllers/JointGroupPositionController
+
+zoe_position_controller:
+  ros__parameters:
+    joints:
+      - NCCUP6_joint
+      - NCCUP1_joint
+      - NCCUP5_joint
+      - NCCUP4_joint
+      - NCCUP3_joint
+      - NCCUP2_joint
+      - NTHIGH6_joint
+      - NTHIGH1_joint
+      - NTHIGH5_joint
+      - NTHIGH4_joint
+      - NTHIGH3_joint
+      - NTHIGH2_joint
+      - NFOOT6_joint
+      - NFOOT1_joint
+      - NFOOT5_joint
+      - NFOOT4_joint
+      - NFOOT3_joint
+      - NFOOT2_joint
+

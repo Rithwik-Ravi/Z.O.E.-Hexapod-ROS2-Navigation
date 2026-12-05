@@ -158,3 +158,4 @@ def test_fk_parity_against_isaac_golden():
     assert max_foot_tip_err <= 0.003
     assert max_link_pos_err <= 0.003
     assert max_rot_err_deg <= 0.1
+

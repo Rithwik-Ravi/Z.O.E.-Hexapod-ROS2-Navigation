@@ -285,3 +285,38 @@ def prepare_nav2_params(params_path: str) -> str:
     with open(out_path, 'w', encoding='utf-8') as f:
         yaml.safe_dump(data, f, sort_keys=False)
     return out_path
+
+
+def translate_policy_assets_for_distro(urdf_text: str, world_text: str) -> Tuple[str, str]:
+    """
+    Translate RL policy simulation URDF/world plugin tags for the active ROS_DISTRO.
+
+    `zoe_policy_sim` authors assets targeting Ignition Fortress 6 (Humble). When run on
+    ROS 2 Jazzy (Gazebo Harmonic), converts `ign_ros2_control` and `ignition-gazebo-*`
+    plugin names to `gz_ros2_control` and `gz-sim-*` equivalents.
+    """
+    if is_humble():
+        return urdf_text, world_text
+
+    replacements = [
+        ('ign_ros2_control/IgnitionSystem', 'gz_ros2_control/GazeboSimSystem'),
+        ('libign_ros2_control-system.so', 'libgz_ros2_control-system.so'),
+        ('ign_ros2_control::IgnitionROS2ControlPlugin', 'gz_ros2_control::GazeboSimROS2ControlPlugin'),
+        ('ignition-gazebo-odometry-publisher-system', 'gz-sim-odometry-publisher-system'),
+        ('ignition::gazebo::systems::OdometryPublisher', 'gz::sim::systems::OdometryPublisher'),
+        ('ignition-gazebo-physics-system', 'gz-sim-physics-system'),
+        ('ignition::gazebo::systems::Physics', 'gz::sim::systems::Physics'),
+        ('ignition-gazebo-user-commands-system', 'gz-sim-user-commands-system'),
+        ('ignition::gazebo::systems::UserCommands', 'gz::sim::systems::UserCommands'),
+        ('ignition-gazebo-scene-broadcaster-system', 'gz-sim-scene-broadcaster-system'),
+        ('ignition::gazebo::systems::SceneBroadcaster', 'gz::sim::systems::SceneBroadcaster'),
+        ('ignition-gazebo-imu-system', 'gz-sim-imu-system'),
+        ('ignition::gazebo::systems::Imu', 'gz::sim::systems::Imu'),
+        ('ignition-gazebo-sensors-system', 'gz-sim-sensors-system'),
+        ('ignition::gazebo::systems::Sensors', 'gz::sim::systems::Sensors'),
+    ]
+    u_out, w_out = urdf_text, world_text
+    for src, dst in replacements:
+        u_out = u_out.replace(src, dst)
+        w_out = w_out.replace(src, dst)
+    return u_out, w_out
