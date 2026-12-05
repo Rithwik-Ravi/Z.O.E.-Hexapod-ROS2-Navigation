@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-rl_policy_bridge.py — 50 Hz RL Locomotion Policy Bridge for Z.O.E. Hexapod.
+rl_policy_bridge.py — DEPRECATED 50 Hz RL Locomotion Policy Bridge for Z.O.E. Hexapod.
+
+DEPRECATED: Use `ros2 run zoe_policy_sim zoe_policy_node` (package `zoe_policy_sim`)
+instead. Kept for backward compatibility with existing `src/rover/test/` tests.
 
 Implements the deployable 63-D Actor observation and 18-DOF action contract
 from `Rithwik-Ravi/Z.O.E.-Hexapod-Isaac-Lab-Reinforced-Learning`:
@@ -190,6 +193,9 @@ class RLPolicyBridgeNode(Node):
         )
 
         self.timer = self.create_timer(1.0 / max(1.0, rate_hz), self._step)
+        self.get_logger().warn(
+            'DEPRECATED: `rover/rl_policy_bridge` is deprecated; use `zoe_policy_sim/zoe_policy_node` instead.'
+        )
         self.get_logger().info(
             f'RLPolicyBridge initialized @ {rate_hz:.1f} Hz (dry_run={self.dry_run})'
         )
