@@ -162,8 +162,11 @@ controller_interface::return_type ZoePDController::update(
 
     tau_total = std::clamp(tau_total, -effort_limit_, effort_limit_);
     // Compensate for URDF implicit damping so net joint torque equals tau_total.
-    // When unsaturated, tau_total + implicit_kd_ * dq == kp_ * (q_des - q) - kd_ * dq (zero explicit dq term when kd_=0).
-    const double tau_cmd = tau_total + implicit_kd_ * dq;
+    // Clamp feed-forward velocity to velocity_limit_ to guard against contact spikes.
+    const double dq_ff = (velocity_limit_ > 0.0)
+      ? std::clamp(dq, -velocity_limit_, velocity_limit_)
+      : dq;
+    const double tau_cmd = tau_total + implicit_kd_ * dq_ff;
     command_interfaces_[i].set_value(tau_cmd);
   }
 

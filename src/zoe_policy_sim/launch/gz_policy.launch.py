@@ -43,6 +43,7 @@ def _launch_setup(context, *args, **kwargs):
     spawn_y = LaunchConfiguration('spawn_y').perform(context)
     spawn_z = LaunchConfiguration('spawn_z').perform(context)
     spawn_yaw = LaunchConfiguration('spawn_yaw').perform(context)
+    stand_ramp_sec = float(LaunchConfiguration('stand_ramp_sec').perform(context))
     world_arg = LaunchConfiguration('world').perform(context).strip()
     policy_dir_arg = LaunchConfiguration('policy_dir').perform(context).strip()
 
@@ -157,6 +158,7 @@ def _launch_setup(context, *args, **kwargs):
                     'policy_dir': policy_dir,
                     'sim': sim_flag,
                     'delay_steps': delay_steps,
+                    'stand_ramp_sec': stand_ramp_sec,
                     'command_topic': cmd_topic,
                     'use_sim_time': use_sim_time,
                 }],
@@ -173,8 +175,9 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument('delay', default_value='0'),
         DeclareLaunchArgument('sim', default_value='true'),
-        DeclareLaunchArgument('run_policy', default_value='false'),
-        DeclareLaunchArgument('control_mode', default_value='position'),
+        DeclareLaunchArgument('run_policy', default_value='true'),
+        DeclareLaunchArgument('control_mode', default_value='effort'),
+        DeclareLaunchArgument('stand_ramp_sec', default_value='3.0'),
         DeclareLaunchArgument('spawn_x', default_value='0.0'),
         DeclareLaunchArgument('spawn_y', default_value='0.0'),
         DeclareLaunchArgument('spawn_z', default_value='0.162'),

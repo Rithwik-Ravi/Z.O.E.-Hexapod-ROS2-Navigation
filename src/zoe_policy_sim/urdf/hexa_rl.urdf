@@ -294,7 +294,7 @@
     <parent link="base_link" />
     <child link="NCCUP6" />
     <axis xyz="-7.888609052210118e-31 5.861007214749287e-15 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH6_joint" type="revolute">
@@ -302,7 +302,7 @@
     <parent link="NCCUP6" />
     <child link="NTHIGH6" />
     <axis xyz="0.866025 5.506726728835446e-16 0.4999999999999934" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP1_joint" type="revolute">
@@ -310,7 +310,7 @@
     <parent link="base_link" />
     <child link="NCCUP1" />
     <axis xyz="-7.888609052210118e-31 3.9600792171485774e-15 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH1_joint" type="revolute">
@@ -318,7 +318,7 @@
     <parent link="NCCUP1" />
     <child link="NTHIGH1" />
     <axis xyz="0.866025 -5.506726728835432e-16 -0.5000000000000067" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP5_joint" type="revolute">
@@ -326,7 +326,7 @@
     <parent link="base_link" />
     <child link="NCCUP5" />
     <axis xyz="-7.888609052210118e-31 5.412337245047767e-16 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH5_joint" type="revolute">
@@ -334,7 +334,7 @@
     <parent link="NCCUP5" />
     <child link="NTHIGH5" />
     <axis xyz="-1.0515682036756624e-31 1.1013453457670833e-15 1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP4_joint" type="revolute">
@@ -342,7 +342,7 @@
     <parent link="base_link" />
     <child link="NCCUP4" />
     <axis xyz="-7.888609052210118e-31 -4.882317095065649e-15 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH4_joint" type="revolute">
@@ -350,7 +350,7 @@
     <parent link="NCCUP4" />
     <child link="NTHIGH4" />
     <axis xyz="-0.8660249999999998 5.506726728835415e-16 0.5000000000000066" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP3_joint" type="revolute">
@@ -358,7 +358,7 @@
     <parent link="base_link" />
     <child link="NCCUP3" />
     <axis xyz="-7.888609052210118e-31 -7.311258893503044e-15 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH3_joint" type="revolute">
@@ -366,7 +366,7 @@
     <parent link="NCCUP3" />
     <child link="NTHIGH3" />
     <axis xyz="-0.866025 -5.5067267288354185e-16 -0.49999999999999334" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NCCUP2_joint" type="revolute">
@@ -374,7 +374,7 @@
     <parent link="base_link" />
     <child link="NCCUP2" />
     <axis xyz="7.888609052210118e-31 -2.7061686225238486e-15 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NTHIGH2_joint" type="revolute">
@@ -382,7 +382,7 @@
     <parent link="NCCUP2" />
     <child link="NTHIGH2" />
     <axis xyz="-7.031340011261229e-32 -1.1013453457670837e-15 -1.0" />
-    <limit lower="-1.570796327" upper="1.570796327" effort="2.5" velocity="4.71" />
+    <limit lower="-1.570796327" upper="1.570796327" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT6_joint" type="revolute">
@@ -390,7 +390,7 @@
     <parent link="NTHIGH6" />
     <child link="NFOOT6" />
     <axis xyz="0.8660250004664463 4.1855569078673145e-13 -0.4999999991920917" />
-    <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
+    <limit lower="-3.141592654" upper="0" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT1_joint" type="revolute">
@@ -398,7 +398,7 @@
     <parent link="NTHIGH1" />
     <child link="NFOOT1" />
     <axis xyz="0.8660249995335536 -4.185556907867313e-13 0.5000000008079081" />
-    <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
+    <limit lower="-3.141592654" upper="0" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT2_joint" type="revolute">
@@ -406,7 +406,7 @@
     <parent link="NTHIGH2" />
     <child link="NFOOT2" />
     <axis xyz="-2.798688455638104e-09 -8.371102749970152e-13 1.0" />
-    <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
+    <limit lower="-3.141592654" upper="0" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT3_joint" type="revolute">
@@ -414,7 +414,7 @@
     <parent link="NTHIGH3" />
     <child link="NFOOT3" />
     <axis xyz="-0.8660250004664463 -4.185556907867314e-13 0.49999999919209176" />
-    <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
+    <limit lower="-3.141592654" upper="0" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT4_joint" type="revolute">
@@ -422,7 +422,7 @@
     <parent link="NTHIGH4" />
     <child link="NFOOT4" />
     <axis xyz="-0.8660249986006558 4.185551374985076e-13 -0.5000000024237342" />
-    <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
+    <limit lower="-3.141592654" upper="0" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <joint name="NFOOT5_joint" type="revolute">
@@ -430,7 +430,7 @@
     <parent link="NTHIGH5" />
     <child link="NFOOT5" />
     <axis xyz="2.798688455638104e-09 8.371102749970153e-13 -1.0" />
-    <limit lower="-3.141592654" upper="0" effort="2.5" velocity="4.71" />
+    <limit lower="-3.141592654" upper="0" effort="12" velocity="4.71" />
     <dynamics damping="1.6" friction="0" />
   </joint>
   <gazebo reference="base_link">

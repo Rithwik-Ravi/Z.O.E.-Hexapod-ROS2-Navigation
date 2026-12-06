@@ -81,6 +81,7 @@ def build_urdf(
     foot_radius: float = 0.010,
     foot_mu: float = 1.0,
     use_gz_plugins: bool = False,
+    urdf_effort_limit: float = 2.5,
 ) -> str:
     if control_mode not in ('position', 'effort'):
         raise ValueError(f'Invalid control_mode: {control_mode}')
@@ -210,14 +211,15 @@ def build_urdf(
             j_orig.attrib['xyz'] = _fmt(R_x_pi @ xyz_old)
             j_orig.attrib['rpy'] = _fmt(mat_to_rpy(R_x_pi @ rpy_to_mat(*rpy_old)))
 
-        # Set joint limits (effort=2.5 N.m, velocity=4.71 rad/s)
+        # Set joint limits; in effort mode with URDF implicit damping (1.6), 12.0 Nm provides
+        # headroom for implicit_kd * dq feed-forward while ZoePDController enforces 2.5 Nm net torque.
         lim = joint.find('limit')
         if lim is None:
             lim = ET.SubElement(joint, 'limit')
         lo, hi = LIMITS_BY_TYPE[jtype]
         lim.attrib['lower'] = f'{lo:.10g}'
         lim.attrib['upper'] = f'{hi:.10g}'
-        lim.attrib['effort'] = '2.5'
+        lim.attrib['effort'] = f'{urdf_effort_limit:.6g}'
         lim.attrib['velocity'] = '4.71'
 
         dyn = joint.find('dynamics')
@@ -304,6 +306,7 @@ def main():
     parser.add_argument('--urdf-friction', type=float, default=0.0)
     parser.add_argument('--foot-radius', type=float, default=0.010)
     parser.add_argument('--foot-mu', type=float, default=1.0)
+    parser.add_argument('--urdf-effort-limit', type=float, default=2.5)
     parser.add_argument('--use-gz-plugins', action='store_true')
     args = parser.parse_args()
 
@@ -316,6 +319,7 @@ def main():
         foot_radius=args.foot_radius,
         foot_mu=args.foot_mu,
         use_gz_plugins=args.use_gz_plugins,
+        urdf_effort_limit=args.urdf_effort_limit,
     )
     print(f'[build_hexa_rl_urdf] Wrote {out} (control_mode={args.control_mode})')
 
