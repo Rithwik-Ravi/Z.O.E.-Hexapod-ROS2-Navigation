@@ -1,0 +1,102 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="slope_up_10deg">
+    <physics name="0.5ms" type="dart">
+      <max_step_size>0.0005</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+    <model name="terrain_course">
+      <static>true</static>
+      <link name="subfloor">
+        <pose>0.500000 0.000000 -0.350000 0 0.00000000 0</pose>
+        <collision name="subfloor_col">
+          <geometry><box><size>16.000000 10.000000 0.100000</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <bounce><restitution_coefficient>0.0</restitution_coefficient></bounce>
+          <contact><ode><kp>1000000.0</kp><kd>100.0</kd></ode></contact>
+        </surface>
+        </collision>
+        <visual name="subfloor_vis">
+          <geometry><box><size>16.000000 10.000000 0.100000</size></box></geometry>
+          <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="start_plat">
+        <pose>-1.500000 0.000000 -0.125000 0 0.00000000 0</pose>
+        <collision name="start_plat_col">
+          <geometry><box><size>3.000000 2.400000 0.250000</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <bounce><restitution_coefficient>0.0</restitution_coefficient></bounce>
+          <contact><ode><kp>1000000.0</kp><kd>100.0</kd></ode></contact>
+        </surface>
+        </collision>
+        <visual name="start_plat_vis">
+          <geometry><box><size>3.000000 2.400000 0.250000</size></box></geometry>
+          <material><ambient>0.78 0.78 0.78 1</ambient><diffuse>0.78 0.78 0.78 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="slope_ramp">
+        <pose>1.017365 0.000000 0.077846 0 -0.17453293 0</pose>
+        <collision name="slope_ramp_col">
+          <geometry><box><size>2.030853 2.400000 0.200000</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <bounce><restitution_coefficient>0.0</restitution_coefficient></bounce>
+          <contact><ode><kp>1000000.0</kp><kd>100.0</kd></ode></contact>
+        </surface>
+        </collision>
+        <visual name="slope_ramp_vis">
+          <geometry><box><size>2.030853 2.400000 0.200000</size></box></geometry>
+          <material><ambient>0.60 0.72 0.62 1</ambient><diffuse>0.60 0.72 0.62 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="end_plat">
+        <pose>3.250000 0.000000 0.051327 0 0.00000000 0</pose>
+        <collision name="end_plat_col">
+          <geometry><box><size>2.500000 2.400000 0.602654</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <bounce><restitution_coefficient>0.0</restitution_coefficient></bounce>
+          <contact><ode><kp>1000000.0</kp><kd>100.0</kd></ode></contact>
+        </surface>
+        </collision>
+        <visual name="end_plat_vis">
+          <geometry><box><size>2.500000 2.400000 0.602654</size></box></geometry>
+          <material><ambient>0.78 0.78 0.78 1</ambient><diffuse>0.78 0.78 0.78 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="chase_cam">
+      <static>true</static>
+      <pose>0.4500 -2.7500 1.3263 0 0.367543 1.426355</pose>
+      <link name="link">
+        <sensor name="chase_camera" type="camera">
+          <always_on>true</always_on>
+          <update_rate>12</update_rate>
+          <topic>/chase_camera/image</topic>
+          <camera>
+            <horizontal_fov>1.0472</horizontal_fov>
+            <image><width>640</width><height>360</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>50.0</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

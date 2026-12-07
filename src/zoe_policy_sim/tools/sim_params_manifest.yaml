@@ -1,0 +1,64 @@
+# Frozen simulation, actuator, contact, and policy parameter manifest for M6 evaluation.
+# Rule: No simulator, actuator, or friction parameter is changed to improve M6 policy results;
+# changes are allowed only to fix documented parity errors against Isaac Lab measurements.
+
+schema_version: 1
+git_baseline_commit: "4921647"
+
+physics:
+  engine: dart
+  max_step_size_s: 0.0005  # Aligns DART implicit-damping solver conditioning with Isaac PhysX (h=0.1426 m vs Isaac 0.1417 m; NTHIGH1=-3.81 deg vs -3.86 deg).
+  real_time_factor: 1.0
+
+ground_contact:
+  world_file: "worlds/flat_policy.sdf"  # Same contact properties copied to all M6 terrain worlds.
+  mu: 1.0
+  mu2: 1.0
+  restitution_coefficient: 0.0
+  kp: 1000000.0
+  kd: 100.0
+
+robot_contact:
+  urdf_file: "urdf/hexa_rl.urdf"
+  foot_geometry: "sphere"
+  foot_radius_m: 0.010
+  foot_mu: 0.5  # Matches Isaac hexa.usd PhysX default friction (0.5 * ground 1.0 = 0.5); DART uses min(1.0, 0.5) = 0.5.
+  foot_mu2: 0.5
+  foot_restitution: 0.0
+  foot_collide_bitmask: "0x02"
+  belly_collision_box_m: [0.16, 0.16, 0.03]
+  belly_collide_bitmask: "0x01"  # Prevents leg-to-body self-collision (matches Isaac self-collision disabled).
+
+actuator:
+  controller_plugin: "zoe_pd_controller/ZoePDController"
+  config_file: "config/controllers_effort.yaml"
+  update_rate_hz: 1000
+  kp: 16.0
+  kd_controller: 0.0  # Explicit controller derivative term disabled to prevent 1 kHz chatter on 4.8e-5 kg*m^2 foot inertia.
+  implicit_kd: 1.6  # Feed-forward compensation parameter matching URDF damping=1.6 inside effort limit logic.
+  urdf_damping: 1.6  # Placed in URDF joint dynamics so DART integrates damping implicitly (0.00000 rad/s chatter at rest).
+  effort_limit_net_nm: 2.5  # Enforced strictly on net actuator torque inside ZoePDController::update().
+  urdf_effort_limit_headroom_nm: 12.0  # > 2.5 + 1.6*4.71 = 10.04 Nm so DART does not pre-clamp JointForceCmd before subtracting -1.6*dq.
+  velocity_limit_rad_s: 4.71
+
+robot_kinematics_and_mass:
+  total_mass_kg: 5.0000
+  base_frame_flip_x_pi: true  # Isaac hexa.usd base_link is inverted (-Z up); URDF bakes R_x(pi) into base_link (REP-103 upright).
+  joint_limits_rad:
+    coxa: [-1.5707963267948966, 1.5707963267948966]
+    thigh: [-1.5707963267948966, 1.5707963267948966]
+    foot: [-3.141592653589793, 0.0]
+
+policy:
+  artifact_dir: "policy/stage2_swtest"
+  control_hz: 50.0
+  action_scale: 0.5
+  rate_limit_deg_per_step: 6.0
+  delay_steps: 0
+  cmd_timeout_s: 0.5
+  command_bounds:
+    source: "SpdrBot-main/source/spdrbot3/spdrbot3/tasks/manager_based/zoe_deploy/params.py"
+    vx_m_s: [-0.25, 0.30]
+    vy_m_s: [-0.20, 0.20]
+    wz_rad_s: [-0.60, 0.60]
+

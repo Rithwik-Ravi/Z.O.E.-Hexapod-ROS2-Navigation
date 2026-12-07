@@ -1,0 +1,36 @@
+{
+  "name": "slope_down_12deg",
+  "type": "slope_down",
+  "angle_deg": 12,
+  "feature_length_m": 2.0,
+  "spawn": [
+    -1.0,
+    0.0,
+    0.5871131233400443
+  ],
+  "patches": [
+    {
+      "x_min": -3.0,
+      "x_max": 0.0,
+      "y_min": -1.2,
+      "y_max": 1.2,
+      "z_top": 0.42511312334004425
+    },
+    {
+      "x_min": 2.0,
+      "x_max": 4.5,
+      "y_min": -1.2,
+      "y_max": 1.2,
+      "z_top": 0.0
+    }
+  ],
+  "ramps": [
+    {
+      "x_min": 0.0,
+      "x_max": 2.0,
+      "z0": 0.42511312334004425,
+      "z1": 0.0
+    }
+  ],
+  "default_z": 0.0
+}
