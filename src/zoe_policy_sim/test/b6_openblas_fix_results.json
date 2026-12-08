@@ -1,0 +1,70 @@
+{
+  "policy_only_openblas1": {
+    "tag": "b6_ob1_pol_v2",
+    "sim_span_s": 12.0,
+    "jitter": {
+      "samples": 600,
+      "rtf": 0.9815818460130422,
+      "sim_dt_mean_ms": 20.0,
+      "sim_period_err_p50_ms": 4.2674197509029455e-13,
+      "sim_period_err_p99_ms": 1.349614864309956e-12,
+      "sim_period_err_max_ms": 1.349614864309956e-12,
+      "wall_dt_median_ms": 20.385309006087482,
+      "wall_period_err_vs_expected_p99_ms": 0.9114888991462053,
+      "wall_period_err_vs_20ms_p99_ms": 1.134676354122347
+    },
+    "joint_states_hz_sim": 1000.0,
+    "imu_hz_sim": 100.0,
+    "clock_hz_sim": 1999.9166666666667,
+    "clock_dt_sim_ms_mean": 0.49999999999999994,
+    "clock_dt_sim_ms_p99": 0.5000000000006111,
+    "clock_dt_sim_ms_max": 0.5000000000006111,
+    "cpu_pct_mean_by_node": {
+      "zoe_policy_node": 98.9,
+      "ign_gazebo_server": 86.33,
+      "parameter_bridge": 25.31,
+      "robot_state_publisher": 11.9
+    },
+    "total_cpu_pct_mean": 222.44
+  },
+  "nav2_slam_openblas1": {
+    "tag": "b6_ob1_nav2_v2",
+    "sim_span_s": 20.897000000000006,
+    "jitter": {
+      "samples": 1045,
+      "rtf": 0.955901744037774,
+      "sim_dt_mean_ms": 20.000000000000004,
+      "sim_period_err_p50_ms": 4.2674197509029455e-13,
+      "sim_period_err_p99_ms": 0.4999999999992615,
+      "sim_period_err_max_ms": 1.5000000000004836,
+      "wall_dt_median_ms": 20.784892010851763,
+      "wall_period_err_vs_expected_p99_ms": 6.8344221723963825,
+      "wall_period_err_vs_20ms_p99_ms": 7.619314183248146
+    },
+    "joint_states_hz_sim": 999.9999999999998,
+    "imu_hz_sim": 100.0143561276738,
+    "clock_hz_sim": 2001.0527826960802,
+    "clock_dt_sim_ms_mean": 0.5,
+    "clock_dt_sim_ms_p99": 0.5000000000023874,
+    "clock_dt_sim_ms_max": 0.5000000000023874,
+    "cpu_pct_mean_by_node": {
+      "ign_gazebo_server": 169.39,
+      "zoe_policy_node": 92.86,
+      "zoe_scan_tilt_filter": 67.18,
+      "zoe_cmd_vel_mux": 63.55,
+      "zoe_sim_odom_tf": 63.46,
+      "parameter_bridge": 47.57,
+      "async_slam_toolbox_node": 38.29,
+      "controller_server": 29.32,
+      "bt_navigator": 27.97,
+      "planner_server": 22.95,
+      "behavior_server": 18.16,
+      "/opt/ros/humble/lib/nav2_smoother/smoother_server": 17.14,
+      "robot_state_publisher": 15.15,
+      "lifecycle_manager": 12.59,
+      "/opt/ros/humble/lib/nav2_waypoint_follower/waypoint_follower": 10.92,
+      "velocity_smoother": 10.87
+    },
+    "total_cpu_pct_mean": 707.36
+  }
+}

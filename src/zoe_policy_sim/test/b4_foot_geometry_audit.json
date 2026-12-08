@@ -1,0 +1,119 @@
+{
+  "usd_file": "/home/rithwik/SpdrBot-main/hexapod/hexa/hexa.usd",
+  "usd_config_yaml": "/home/rithwik/SpdrBot-main/hexapod/hexa/config.yaml",
+  "usd_pxr_inspection": {
+    "links": [
+      "NFOOT1",
+      "NFOOT2",
+      "NFOOT3",
+      "NFOOT4",
+      "NFOOT5",
+      "NFOOT6"
+    ],
+    "collision_prim": "/hexa/NFOOT*/collisions",
+    "instanceable": true,
+    "applied_schemas": [
+      "PhysicsCollisionAPI",
+      "PhysicsMeshCollisionAPI",
+      "PhysxMeshMergeCollisionAPI",
+      "CollectionAPI:collisionmeshes"
+    ],
+    "mesh_collision_approximation": "convexHull",
+    "mesh_child_prim": "/hexa/NFOOT*/collisions/NFOOT*_collision/mesh",
+    "mesh_raw_points_usd_mm": 17430,
+    "mesh_pts_min_mm": [
+      -10.0,
+      -2.0,
+      -165.19571
+    ],
+    "mesh_pts_max_mm": [
+      22.0,
+      40.0,
+      9.97531
+    ],
+    "physx_contact_offset_override": null,
+    "physx_rest_offset_override": null,
+    "isaac_self_collisions": false
+  },
+  "stl_convex_hull_analysis": {
+    "stl_path": "/home/rithwik/SpdrBot-main/hexapod/meshes/NFOOT1.stl",
+    "triangles": 5810,
+    "unique_vertices": 2823,
+    "convex_hull_vertices": 427,
+    "convex_hull_simplices": 850,
+    "link_bbox_min_m": [
+      -0.0379,
+      -0.01,
+      -0.15263
+    ],
+    "link_bbox_max_m": [
+      0.07152,
+      0.022,
+      0.01064
+    ],
+    "tip_vector_norm_m": 0.16608,
+    "distal_0_5mm_max_radial_m": 0.00752,
+    "distal_0_20mm_max_radial_m": 0.01041,
+    "distal_0_40mm_max_radial_m": 0.0154,
+    "shank_20_120mm_max_radial_m": 0.03825,
+    "shank_20_120mm_mean_radial_m": 0.01748,
+    "slices_from_distal_tip": {
+      "0-3mm": {
+        "n_pts": 170,
+        "max_radial_m": 0.00599,
+        "min_radial_m": 0.0,
+        "width_x_m": 0.00968,
+        "width_y_m": 0.01149,
+        "width_z_m": 0.00433
+      },
+      "3-6mm": {
+        "n_pts": 98,
+        "max_radial_m": 0.00798,
+        "min_radial_m": 0.00544,
+        "width_x_m": 0.01323,
+        "width_y_m": 0.0141,
+        "width_z_m": 0.00591
+      },
+      "6-10mm": {
+        "n_pts": 94,
+        "max_radial_m": 0.00854,
+        "min_radial_m": 0.00189,
+        "width_x_m": 0.01383,
+        "width_y_m": 0.015,
+        "width_z_m": 0.00618
+      },
+      "10-15mm": {
+        "n_pts": 162,
+        "max_radial_m": 0.00906,
+        "min_radial_m": 8e-05,
+        "width_x_m": 0.01419,
+        "width_y_m": 0.01149,
+        "width_z_m": 0.00634
+      },
+      "15-25mm": {
+        "n_pts": 59,
+        "max_radial_m": 0.01041,
+        "min_radial_m": 0.00401,
+        "width_x_m": 0.01022,
+        "width_y_m": 0.02,
+        "width_z_m": 0.00457
+      },
+      "25-40mm": {
+        "n_pts": 100,
+        "max_radial_m": 0.0154,
+        "min_radial_m": 0.00425,
+        "width_x_m": 0.017,
+        "width_y_m": 0.016,
+        "width_z_m": 0.0076
+      },
+      "40-80mm": {
+        "n_pts": 151,
+        "max_radial_m": 0.02804,
+        "min_radial_m": 0.00663,
+        "width_x_m": 0.03608,
+        "width_y_m": 0.02,
+        "width_z_m": 0.01613
+      }
+    }
+  }
+}

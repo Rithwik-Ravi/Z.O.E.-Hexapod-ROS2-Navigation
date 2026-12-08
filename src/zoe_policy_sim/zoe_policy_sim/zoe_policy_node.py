@@ -31,6 +31,7 @@ from .obs_builder import (
     ros_to_policy_body_frame,
 )
 from .runners import NumpyMLPRunner, OnnxPolicyRunner
+from .sensor_impairment import HardwareSensorImpairmentConfig, HardwareSensorImpairmentModel
 
 
 class PolicyStepCore:
@@ -57,6 +58,7 @@ class PolicyStepCore:
         flip_x_pi: bool = True,
         imu_ang_vel_noise_std: float = 0.0,
         imu_gravity_noise_std: float = 0.0,
+        obs_noise_scale: float = 0.0,
         rng_seed: int = 0,
     ):
         self.contract = contract
@@ -67,6 +69,7 @@ class PolicyStepCore:
         self.flip_x_pi = bool(flip_x_pi)
         self.imu_ang_vel_noise_std = float(imu_ang_vel_noise_std)
         self.imu_gravity_noise_std = float(imu_gravity_noise_std)
+        self.obs_noise_scale = float(obs_noise_scale)
         self.rng = np.random.default_rng(rng_seed)
 
         self.default_pos = np.asarray(contract.default_joint_pos_rad, dtype=np.float32)
@@ -76,7 +79,7 @@ class PolicyStepCore:
             default_pos=self.default_pos,
             action_scale=contract.action_scale,
             rate_limit_rad=math.radians(6.0),
-            max_delay_steps=2,
+            max_delay_steps=max(2, int(delay_steps)),
             delay_steps=int(delay_steps),
         )
         self.delay_steps = int(delay_steps)
@@ -135,9 +138,11 @@ class PolicyStepCore:
         ang_vel_ros: Optional[np.ndarray],
         quat_xyzw: Optional[Tuple[float, float, float, float]],
         last_imu_sec: float,
+        proj_gravity_ros: Optional[np.ndarray] = None,
     ) -> Tuple[Optional[np.ndarray], Dict]:
         """Advance one 50 Hz control cycle and return `(target_q_policy_order, telemetry)`."""
-        if now_sec <= 0.0 or joint_pos is None or joint_vel is None or ang_vel_ros is None or quat_xyzw is None:
+        has_imu_att = (proj_gravity_ros is not None) or (quat_xyzw is not None)
+        if now_sec <= 0.0 or joint_pos is None or joint_vel is None or ang_vel_ros is None or not has_imu_att:
             return None, {'mode': self.mode, 'waiting_for_sensors': True, 'sim_t': now_sec}
 
         # Validate finite sensor values
@@ -145,11 +150,16 @@ class PolicyStepCore:
             not np.all(np.isfinite(joint_pos))
             or not np.all(np.isfinite(joint_vel))
             or not np.all(np.isfinite(ang_vel_ros))
-            or not np.all(np.isfinite(quat_xyzw))
+            or (quat_xyzw is not None and not np.all(np.isfinite(quat_xyzw)))
+            or (proj_gravity_ros is not None and not np.all(np.isfinite(proj_gravity_ros)))
         ):
             return self._trigger_fault('non_finite_sensor_input', joint_pos)
 
-        proj_g_ros = project_gravity_from_quat_xyzw(*quat_xyzw)
+        proj_g_ros = (
+            np.asarray(proj_gravity_ros, dtype=np.float32).copy()
+            if proj_gravity_ros is not None
+            else project_gravity_from_quat_xyzw(*quat_xyzw)
+        )
         tilt_deg = math.degrees(math.acos(max(-1.0, min(1.0, -float(proj_g_ros[2])))))
 
         if self.mode == 'FAULT':
@@ -205,6 +215,8 @@ class PolicyStepCore:
 
         ang_in = np.asarray(ang_vel_ros, dtype=np.float32).copy()
         grav_in = proj_g_ros.copy()
+        q_in = np.asarray(joint_pos, dtype=np.float32).copy()
+        dq_in = np.asarray(joint_vel, dtype=np.float32).copy()
         if self.imu_ang_vel_noise_std > 0.0:
             ang_in += self.rng.normal(0.0, self.imu_ang_vel_noise_std, size=3).astype(np.float32)
         if self.imu_gravity_noise_std > 0.0:
@@ -212,6 +224,12 @@ class PolicyStepCore:
             gnorm = float(np.linalg.norm(grav_in))
             if gnorm > 1e-6:
                 grav_in /= np.float32(gnorm)
+        if self.obs_noise_scale > 0.0:
+            s = float(self.obs_noise_scale)
+            ang_in += self.rng.uniform(-0.2 * s, 0.2 * s, size=3).astype(np.float32)
+            grav_in += self.rng.uniform(-0.05 * s, 0.05 * s, size=3).astype(np.float32)
+            q_in += self.rng.uniform(-0.01 * s, 0.01 * s, size=len(q_in)).astype(np.float32)
+            dq_in += self.rng.uniform(-1.5 * s, 1.5 * s, size=len(dq_in)).astype(np.float32)
 
         cmd_ros = self.cmd_handler.step(now_sec)
         ang_pol, grav_pol, cmd_pol = ros_to_policy_body_frame(
@@ -222,8 +240,8 @@ class PolicyStepCore:
             ang_vel=ang_pol,
             proj_gravity=grav_pol,
             cmd_vel=cmd_pol,
-            joint_pos=joint_pos,
-            joint_vel=joint_vel,
+            joint_pos=q_in,
+            joint_vel=dq_in,
             prev_raw_action=self.action_pipeline.last_raw_action,
             contract=self.contract,
         )
@@ -271,6 +289,10 @@ class ZoePolicyNode(Node):
         self.declare_parameter('flip_x_pi', True)
         self.declare_parameter('imu_ang_vel_noise_std', 0.0)
         self.declare_parameter('imu_gravity_noise_std', 0.0)
+        self.declare_parameter('obs_noise_scale', 0.0)
+        self.declare_parameter('rng_seed', 0)
+        self.declare_parameter('hw_sensor_mode', False)
+        self.declare_parameter('hw_sensor_cfg_json', '')
         self.declare_parameter('use_onnx', False)
 
         policy_dir = str(self.get_parameter('policy_dir').value)
@@ -286,7 +308,20 @@ class ZoePolicyNode(Node):
         flip_x_pi = bool(self.get_parameter('flip_x_pi').value)
         ang_noise = float(self.get_parameter('imu_ang_vel_noise_std').value)
         grav_noise = float(self.get_parameter('imu_gravity_noise_std').value)
+        obs_noise_scale = float(self.get_parameter('obs_noise_scale').value)
+        rng_seed = int(self.get_parameter('rng_seed').value)
+        hw_sensor_mode = bool(self.get_parameter('hw_sensor_mode').value)
+        hw_cfg_json = str(self.get_parameter('hw_sensor_cfg_json').value).strip()
         use_onnx = bool(self.get_parameter('use_onnx').value)
+
+        self._hw_impairment: Optional[HardwareSensorImpairmentModel] = None
+        if hw_sensor_mode:
+            cfg_kwargs = {'enabled': True, 'seed': rng_seed}
+            if hw_cfg_json:
+                cfg_kwargs.update(json.loads(hw_cfg_json))
+            self._hw_impairment = HardwareSensorImpairmentModel(
+                HardwareSensorImpairmentConfig(**cfg_kwargs)
+            )
 
         self.contract = load_and_validate_contract(policy_dir, sim=sim_flag, verify_sha256=True)
         if use_onnx:
@@ -314,6 +349,8 @@ class ZoePolicyNode(Node):
             flip_x_pi=flip_x_pi,
             imu_ang_vel_noise_std=ang_noise,
             imu_gravity_noise_std=grav_noise,
+            obs_noise_scale=obs_noise_scale,
+            rng_seed=rng_seed,
         )
 
         self.cmd_pub = self.create_publisher(Float64MultiArray, cmd_topic, 10)
@@ -366,22 +403,31 @@ class ZoePolicyNode(Node):
         else:
             vel = np.zeros(self.contract.act_dim, dtype=np.float32)
 
+        now_sec = self._now_sec()
+        if self._hw_impairment is not None:
+            self._hw_impairment.push_joint_state(now_sec, pos, vel)
         self._js_pos = pos
         self._js_vel = vel
-        self._last_js_sec = self._now_sec()
+        self._last_js_sec = now_sec
 
     def _on_imu(self, msg: Imu) -> None:
-        self._ang_vel_ros = np.array(
+        now_sec = self._now_sec()
+        ang = np.array(
             [msg.angular_velocity.x, msg.angular_velocity.y, msg.angular_velocity.z],
             dtype=np.float32,
         )
-        self._quat_xyzw = (
+        quat = (
             float(msg.orientation.x),
             float(msg.orientation.y),
             float(msg.orientation.z),
             float(msg.orientation.w),
         )
-        self._last_imu_sec = self._now_sec()
+        if self._hw_impairment is not None:
+            grav = project_gravity_from_quat_xyzw(*quat)
+            self._hw_impairment.push_imu(now_sec, ang, grav)
+        self._ang_vel_ros = ang
+        self._quat_xyzw = quat
+        self._last_imu_sec = now_sec
 
     def _on_cmd_vel(self, msg: Twist) -> None:
         self.core.cmd_handler.set_command(
@@ -397,15 +443,28 @@ class ZoePolicyNode(Node):
 
     def _on_timer(self) -> None:
         now_sec = self._now_sec()
-        q_target, telemetry = self.core.tick(
-            now_sec=now_sec,
-            joint_pos=self._js_pos,
-            joint_vel=self._js_vel,
-            last_js_sec=self._last_js_sec,
-            ang_vel_ros=self._ang_vel_ros,
-            quat_xyzw=self._quat_xyzw,
-            last_imu_sec=self._last_imu_sec,
-        )
+        if self._hw_impairment is not None:
+            q_pos, q_vel, js_t, gyro, grav, imu_t = self._hw_impairment.poll(now_sec)
+            q_target, telemetry = self.core.tick(
+                now_sec=now_sec,
+                joint_pos=q_pos,
+                joint_vel=q_vel,
+                last_js_sec=js_t,
+                ang_vel_ros=gyro,
+                quat_xyzw=None,
+                last_imu_sec=imu_t,
+                proj_gravity_ros=grav,
+            )
+        else:
+            q_target, telemetry = self.core.tick(
+                now_sec=now_sec,
+                joint_pos=self._js_pos,
+                joint_vel=self._js_vel,
+                last_js_sec=self._last_js_sec,
+                ang_vel_ros=self._ang_vel_ros,
+                quat_xyzw=self._quat_xyzw,
+                last_imu_sec=self._last_imu_sec,
+            )
 
         if self.core.mode != self._prev_mode:
             if self.core.mode == 'FAULT':

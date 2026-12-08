@@ -51,6 +51,10 @@ def _launch_setup(context, *args, **kwargs):
     controllers_yaml_arg = LaunchConfiguration('controllers_yaml').perform(context).strip()
     runtime_dir = LaunchConfiguration('runtime_dir').perform(context).strip() or RUNTIME_TMP_DIR
     policy_dir_arg = LaunchConfiguration('policy_dir').perform(context).strip()
+    obs_noise_scale = float(LaunchConfiguration('obs_noise_scale').perform(context))
+    rng_seed = int(LaunchConfiguration('rng_seed').perform(context))
+    hw_sensor_mode = LaunchConfiguration('hw_sensor_mode').perform(context).lower() == 'true'
+    hw_sensor_cfg_json = LaunchConfiguration('hw_sensor_cfg_json').perform(context).strip()
 
     if control_mode == 'effort':
         controllers_yaml = controllers_yaml_arg or os.path.join(pkg_dir, 'config', 'controllers_effort.yaml')
@@ -172,6 +176,10 @@ def _launch_setup(context, *args, **kwargs):
                     'delay_steps': delay_steps,
                     'stand_ramp_sec': stand_ramp_sec,
                     'command_topic': cmd_topic,
+                    'obs_noise_scale': obs_noise_scale,
+                    'rng_seed': rng_seed,
+                    'hw_sensor_mode': hw_sensor_mode,
+                    'hw_sensor_cfg_json': hw_sensor_cfg_json,
                     'use_sim_time': use_sim_time,
                 }],
             )
@@ -201,6 +209,10 @@ def generate_launch_description():
         DeclareLaunchArgument('controllers_yaml', default_value=''),
         DeclareLaunchArgument('runtime_dir', default_value=RUNTIME_TMP_DIR),
         DeclareLaunchArgument('policy_dir', default_value=''),
+        DeclareLaunchArgument('obs_noise_scale', default_value='0.0'),
+        DeclareLaunchArgument('rng_seed', default_value='0'),
+        DeclareLaunchArgument('hw_sensor_mode', default_value='false'),
+        DeclareLaunchArgument('hw_sensor_cfg_json', default_value=''),
         OpaqueFunction(function=_launch_setup),
     ])
 

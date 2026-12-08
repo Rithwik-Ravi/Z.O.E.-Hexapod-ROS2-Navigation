@@ -1,0 +1,138 @@
+{
+  "a_policy_only": {
+    "tag": "b6_a_policy_only",
+    "sim_span_s": 12.0,
+    "jitter": {
+      "samples": 600,
+      "rtf": 0.7009031699290985,
+      "sim_dt_mean_ms": 20.0,
+      "sim_period_err_p50_ms": 4.2674197509029455e-13,
+      "sim_period_err_p99_ms": 2.010000000000226,
+      "sim_period_err_max_ms": 3.500000000000298,
+      "wall_dt_median_ms": 29.379668994806707,
+      "wall_period_err_vs_expected_p99_ms": 15.332703622407271,
+      "wall_period_err_vs_20ms_p99_ms": 24.480889557744373
+    },
+    "joint_states_hz_sim": 992.6666666666666,
+    "imu_hz_sim": 99.91666666666667,
+    "clock_hz_sim": 1954.6666666666667,
+    "clock_dt_sim_ms_mean": 0.5115753570667235,
+    "clock_dt_sim_ms_p99": 0.9999999999994458,
+    "clock_dt_sim_ms_max": 21.999999999998465,
+    "cpu_pct_mean_by_node": {
+      "zoe_policy_node": 2959.33,
+      "ign_gazebo_server": 87.3,
+      "parameter_bridge": 20.51,
+      "robot_state_publisher": 9.93
+    },
+    "total_cpu_pct_mean": 3077.07
+  },
+  "b_nav2_slam": {
+    "tag": "b6_b_nav2_slam",
+    "sim_span_s": 22.3705,
+    "jitter": {
+      "samples": 1117,
+      "rtf": 0.32616707577494064,
+      "sim_dt_mean_ms": 20.037186379928315,
+      "sim_period_err_p50_ms": 1.349614864309956e-12,
+      "sim_period_err_p99_ms": 8.424999999998914,
+      "sim_period_err_max_ms": 16.5000000000002,
+      "wall_dt_median_ms": 62.26895751024131,
+      "wall_period_err_vs_expected_p99_ms": 55.26668435340979,
+      "wall_period_err_vs_20ms_p99_ms": 96.01104214496439
+    },
+    "joint_states_hz_sim": 993.7641089828122,
+    "imu_hz_sim": 99.9977649136139,
+    "clock_hz_sim": 1978.3643637826601,
+    "clock_dt_sim_ms_mean": 0.5042254157628344,
+    "clock_dt_sim_ms_p99": 0.5000000000023874,
+    "clock_dt_sim_ms_max": 18.000000000000682,
+    "cpu_pct_mean_by_node": {
+      "zoe_policy_node": 2757.94,
+      "ign_gazebo_server": 90.97,
+      "zoe_cmd_vel_mux": 34.48,
+      "zoe_scan_tilt_filter": 33.35,
+      "zoe_sim_odom_tf": 29.42,
+      "parameter_bridge": 26.97,
+      "async_slam_toolbox_node": 26.67,
+      "controller_server": 22.91,
+      "bt_navigator": 16.31,
+      "planner_server": 12.12,
+      "behavior_server": 9.87,
+      "lifecycle_manager": 9.34,
+      "/opt/ros/humble/lib/nav2_smoother/smoother_server": 9.27,
+      "robot_state_publisher": 8.13,
+      "/opt/ros/humble/lib/nav2_waypoint_follower/waypoint_follower": 6.26,
+      "velocity_smoother": 6.23
+    },
+    "total_cpu_pct_mean": 3100.26
+  },
+  "c1_policy_only_js100hz": {
+    "tag": "b6_c1_js100",
+    "sim_span_s": 12.000000000000002,
+    "jitter": {
+      "samples": 600,
+      "rtf": 0.5174952625125999,
+      "sim_dt_mean_ms": 20.0,
+      "sim_period_err_p50_ms": 4.2674197509029455e-13,
+      "sim_period_err_p99_ms": 1.5100000000004985,
+      "sim_period_err_max_ms": 2.499999999999964,
+      "wall_dt_median_ms": 38.97933699772693,
+      "wall_period_err_vs_expected_p99_ms": 18.601519389194436,
+      "wall_period_err_vs_20ms_p99_ms": 35.92032957647461
+    },
+    "joint_states_hz_sim": 998.4166666666665,
+    "imu_hz_sim": 99.91666666666666,
+    "clock_hz_sim": 1627.583333333333,
+    "clock_dt_sim_ms_mean": 0.6143881208397336,
+    "clock_dt_sim_ms_p99": 1.854999999998793,
+    "clock_dt_sim_ms_max": 35.00000000000014,
+    "cpu_pct_mean_by_node": {
+      "zoe_policy_node": 2969.22,
+      "ign_gazebo_server": 92.06,
+      "parameter_bridge": 22.06,
+      "robot_state_publisher": 9.9
+    },
+    "total_cpu_pct_mean": 3093.24
+  },
+  "c2_nav2_slam_js100hz": {
+    "tag": "b6_c2_nav2_js100",
+    "sim_span_s": 22.403,
+    "jitter": {
+      "samples": 1120,
+      "rtf": 0.3386607365809069,
+      "sim_dt_mean_ms": 20.017426273458447,
+      "sim_period_err_p50_ms": 1.349614864309956e-12,
+      "sim_period_err_p99_ms": 10.000000000001835,
+      "sim_period_err_max_ms": 16.5000000000002,
+      "wall_dt_median_ms": 59.73933101631701,
+      "wall_period_err_vs_expected_p99_ms": 55.02246694057248,
+      "wall_period_err_vs_20ms_p99_ms": 93.85419870610347
+    },
+    "joint_states_hz_sim": 994.7328482792484,
+    "imu_hz_sim": 99.98660893630318,
+    "clock_hz_sim": 1965.5403294201672,
+    "clock_dt_sim_ms_mean": 0.5106170372220834,
+    "clock_dt_sim_ms_p99": 0.5000000000023874,
+    "clock_dt_sim_ms_max": 38.49999999999909,
+    "cpu_pct_mean_by_node": {
+      "zoe_policy_node": 2750.03,
+      "ign_gazebo_server": 93.94,
+      "zoe_cmd_vel_mux": 35.01,
+      "zoe_scan_tilt_filter": 32.92,
+      "zoe_sim_odom_tf": 29.11,
+      "parameter_bridge": 29.06,
+      "async_slam_toolbox_node": 28.34,
+      "controller_server": 22.93,
+      "bt_navigator": 17.21,
+      "planner_server": 13.14,
+      "behavior_server": 10.45,
+      "/opt/ros/humble/lib/nav2_smoother/smoother_server": 9.76,
+      "lifecycle_manager": 9.52,
+      "robot_state_publisher": 9.4,
+      "velocity_smoother": 6.59,
+      "/opt/ros/humble/lib/nav2_waypoint_follower/waypoint_follower": 6.43
+    },
+    "total_cpu_pct_mean": 3103.83
+  }
+}
