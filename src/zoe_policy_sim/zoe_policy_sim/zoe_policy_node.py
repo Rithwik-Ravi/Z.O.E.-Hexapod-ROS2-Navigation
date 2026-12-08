@@ -12,6 +12,7 @@ Reads `/imu`, `/joint_states`, and `/cmd_vel`, transforms REP-103 body vectors v
 import json
 import math
 import os
+import time
 from typing import Dict, List, Optional, Tuple
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Twist
@@ -417,6 +418,7 @@ class ZoePolicyNode(Node):
         mode_msg.data = self.core.mode
         self.mode_pub.publish(mode_msg)
 
+        telemetry['wall_t'] = time.monotonic()
         state_msg = String()
         state_msg.data = json.dumps(telemetry)
         self.state_pub.publish(state_msg)

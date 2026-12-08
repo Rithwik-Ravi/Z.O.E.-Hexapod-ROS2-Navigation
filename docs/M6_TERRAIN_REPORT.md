@@ -133,3 +133,4 @@ From [`m6_ablations_steps_up_2cm.json`](../src/zoe_policy_sim/test/m6_ablations_
 | **`foot_tibia_shank`** (`r=0.010 m` sphere + `r=0.010 m` cylinder shank, `2.5 Nm`) | `40.0% / 50.0%` | `40.0% / 50.0%` | `79.9%` | `6.56° / 32.3°` | `19.9%` | `+10%` succ / `+20%` surv |
 | **`torque_clamp_5nm`** (`r=0.010 m` sphere, **`5.0 Nm`** clamp) | **`100.0% / 100.0%`** | **`100.0% / 100.0%`** | **`100.0%`** | `4.32° / 9.8°` | `1.2%` | `+70%` vs `h_fp` baseline |
 | **`foot_mesh_collision`** (raw `5,810`-tri `NFOOT1..6.stl`) | *Timed out in `STAND`* | — | — | — | — | `RTF = 0.019x` (`0.155 s / 8 s` wall) |
+

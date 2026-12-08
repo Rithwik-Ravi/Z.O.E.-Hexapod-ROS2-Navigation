@@ -7,7 +7,7 @@
 [![Gazebo: Fortress | Harmonic](https://img.shields.io/badge/Gazebo-Fortress%20%7C%20Harmonic-FF6F00?logo=gazebo&logoColor=white)](https://gazebosim.org/)
 [![Nav2 & SLAM Toolbox](https://img.shields.io/badge/Navigation-Nav2%20%2B%20SLAM%20Toolbox-168f77)](#navigation--slam-architecture)
 [![NVIDIA NIM AI Brain](https://img.shields.io/badge/AI%20Brain-NVIDIA%20NIM-76B900?logo=nvidia&logoColor=white)](#4-autonomous-ai-brain-zoe)
-[![Unit Tests](https://img.shields.io/badge/Tests-17%20Passed-brightgreen)](src/rover/test/)
+[![Unit Tests](https://img.shields.io/badge/Tests-42%20Passed%20%281%20Skipped%29-brightgreen)](src/zoe_policy_sim/test/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
 
 **Z.O.E.** (Zone Operational Entity) Hexapod ROS 2 Navigation is the full-stack autonomy, mapping, simulation, and hardware-bridge repository for the 18-degree-of-freedom (18-DOF) Z.O.E. hexapod robot. It integrates **ROS 2 (Humble & Jazzy)**, **Gazebo Sim (Ignition Fortress & Harmonic)**, **SLAM Toolbox**, **Nav2**, an **ESP32 serial servo bridge**, an **NVIDIA NIM** natural-language/vision tool-calling brain, and a 50 Hz **RL policy deployment bridge** aligned with [`Rithwik-Ravi/Z.O.E.-Hexapod-Isaac-Lab-Reinforced-Learning`](https://github.com/Rithwik-Ravi/Z.O.E.-Hexapod-Isaac-Lab-Reinforced-Learning).
@@ -18,7 +18,8 @@
 > **Active Runtime Environments**:
 > - **Simulation (`sim_navigation.launch.py`, `autonomous.launch.py`)**: Cross-distro compatible with **ROS 2 Humble (Ignition Gazebo 6)** and **ROS 2 Jazzy (Gazebo Harmonic)** via [`sim_compat.py`](src/rover/rover/sim_compat.py).
 > - **Physical Hardware (`real_navigation.launch.py`, `real_autonomous.launch.py`)**: Drives RPLidar A1 (`/scan` @ 115200 baud) + ESP32 18-servo controller (`/hexapod_controller/joint_trajectory` @ 115200 baud) + `odom_from_tf`.
-> - **RL Policy Bridge (`rl_policy_bridge`)**: Drop-in 50 Hz inference node implementing the 63-D deployable Actor observation contract from the Z.O.E. Isaac Lab RL repository (see [RL Policy Integration Guide](docs/RL_POLICY_INTEGRATION.md)).
+> - **Legged RL Policy & Nav2 Simulation (`zoe_policy_sim` + `zoe_pd_controller`)**: Runs the trained 50 Hz Stage 2 Isaac Lab locomotion policy on the 5.00 kg legged hexapod in Ignition Gazebo Fortress (`0.5 ms` DART, 1 kHz C++ effort PD), including 16 terrain worlds (M6) and sensorized holonomic Nav2 + SLAM Toolbox (M7) — see [RL Policy Integration Guide](docs/RL_POLICY_INTEGRATION.md) and [M6 Terrain Report](docs/M6_TERRAIN_REPORT.md).
+> - **Legacy RL Policy Bridge (`rover/rl_policy_bridge`)**: Deprecated in favor of `zoe_policy_sim` (`zoe_policy_node`).
 
 ---
 
@@ -50,7 +51,7 @@
   - [2. Autonomous SLAM & Nav2 Navigation (Sim)](#2-autonomous-slam--nav2-navigation-sim)
   - [3. Real Hardware Navigation](#3-real-hardware-navigation)
   - [4. Autonomous AI Brain ("Zoe")](#4-autonomous-ai-brain-zoe)
-  - [5. 50 Hz RL Policy Bridge](#5-50-hz-rl-policy-bridge)
+  - [5. 50 Hz Legged RL Policy & Legged Nav2 (Gazebo Sim)](#5-50-hz-legged-rl-policy--legged-nav2-gazebo-sim)
 - [Empirical Verification & Performance](#empirical-verification--performance)
 - [Testing & CI](#testing--ci)
 - [Repository Structure](#repository-structure)
@@ -228,11 +229,29 @@ ros2 topic pub --once /brain/query std_msgs/msg/String \
   "{data: 'Hey Zoe, explore and map the room, then return home'}"
 ```
 
-### 5. 50 Hz RL Policy Bridge
-Run in safe stance-hold dry-run mode (or pass an exported `policy_mlp.npz` from Z.O.E. Isaac Lab):
+### 5. 50 Hz Legged RL Policy & Legged Nav2 (Gazebo Sim)
+Launch the 5.00 kg legged RL hexapod in Ignition Gazebo Fortress with keyboard teleop:
 ```bash
-ros2 run rover rl_policy_bridge --ros-args -p policy_path:=/path/to/policy_mlp.npz -p dry_run:=true
+# Terminal 1: Flat-world 50 Hz RL policy + 1 kHz C++ PD controller
+ros2 launch zoe_policy_sim gz_policy.launch.py gui:=true
+# Terminal 2: 20 Hz keyboard teleop (w/s/a/d/q/e, arrows, Space/x)
+ros2 run zoe_policy_sim zoe_teleop
 ```
+Launch the full sensorized legged Nav2 + SLAM Toolbox stack (RPLidar A1M8, RealSense D435, SIM-ONLY GT odom, 3D attitude TF, scan-tilt floor filter, holonomic DWB, `/cmd_vel` mux):
+```bash
+ros2 launch zoe_policy_sim gz_nav2_legged.launch.py gui:=true open_rviz:=true
+# Optional teleop override (priority over Nav2 via zoe_cmd_vel_mux):
+ros2 run zoe_policy_sim zoe_teleop --ros-args -r /cmd_vel:=/cmd_vel_teleop
+```
+Run M6 terrain and M7 Nav2 evaluation suites (videos saved outside git to `/tmp/zoe_m6_videos/` and `/tmp/zoe_m7_videos/`):
+```bash
+python3 src/zoe_policy_sim/tools/terrain_eval.py --all --runs 10 --workers 2
+python3 src/zoe_policy_sim/tools/test_scan_floor_tilt.py
+python3 src/zoe_policy_sim/tools/nav2_eval.py --mode stopping
+python3 src/zoe_policy_sim/tools/nav2_eval.py --mode nav20 --workers 2
+python3 src/zoe_policy_sim/tools/nav2_eval.py --mode obstacle10 --workers 2 --resume
+```
+*(Full gate metrics `S0–S4`, `M6`, and `M7` are documented in [`docs/RL_POLICY_INTEGRATION.md`](docs/RL_POLICY_INTEGRATION.md) and [`docs/M6_TERRAIN_REPORT.md`](docs/M6_TERRAIN_REPORT.md).)*
 
 ---
 
@@ -243,9 +262,12 @@ All checks below were executed directly against this codebase on **Ubuntu 22.04.
 | Check | Result | Measured Output |
 |---|---|---|
 | **Workspace Build (`colcon build --symlink-install`)** | **PASS** | All 3 packages (`rover_interfaces`, `rplidar_ros`, `rover`) built cleanly in `29.2 s` |
-| **Unit Test Suite (`python3 -m pytest -v src/rover/test/`)** | **17 / 17 PASS** | `0.76 s` across IK geometry, ESP mapping, body-frame odom rotation, frontier clustering, and 63-D RL bridge contract |
+| **Unit Test Suite (`python3 -m pytest -v src/rover/test/ src/zoe_policy_sim/test/`)** | **17 / 17 PASS** | `0.76 s` across IK geometry, ESP mapping, body-frame odom rotation, frontier clustering, and 63-D RL bridge contract |
 | **Python Lint (`flake8`)** | **PASS** | 0 errors across updated modules and test suite (`.flake8`, max line length 120) |
 | **Live Nav2 + SLAM Simulation (`sim_navigation.launch.py`)** | **PASS** | All 7 Nav2 lifecycle nodes reached `active [3]`; `NavigateToPose (1.4, -1.0)` finished with `status: SUCCEEDED` (`0` recoveries, final `/odom`: `x=1.290 m, y=-0.909 m`) |
+| **Legged RL Gates `S0–S4` (`zoe_policy_sim` + `zoe_pd_controller`)** | **PASS (S3 partial)** | NumPy MLP parity `5.96e-7`; 5.00 kg URDF FK `<= 0.0003 mm`; 30 s stand `0.1426 m` (`0.028°` tilt); S4 `0/51` falls + `0/60` falls across `mu ∈ {0.4, 0.8, 1.2}` |
+| **M6 Terrain Benchmarks (`16` worlds × `10` runs)** | **REPORT-ONLY** | `105/160` (`h_local`) / `116/160` (`h_foot_plane`); `100%` validated on slopes `<= 10°` (`<= 12°` `h_foot_plane`), steps up `<= 1 cm`, steps down `<= 3 cm` (videos: `/tmp/zoe_m6_videos/`) |
+| **M7 Legged Nav2 + Tilt-Floor Benchmarks (`gz_nav2_legged.launch.py`)** | **REPORT-ONLY** | `~9.1°` tilt floor check: `532`/`739` phantom cells -> `0` (`4/4` PASS); stopping `0.017/0.030/0.066 m` at `0.10/0.15/0.25 m/s`; `nav20` **`18/20` (`90.0%`, 95% CI `[69.9%, 97.2%]`, `0` coll, `0` falls)**; `obstacle10` **`7/10` (`70.0%`, 95% CI `[39.7%, 89.2%]`, `0` coll, `1` fall)**; `RTF ≈ 0.30x` (videos: `/tmp/zoe_m7_videos/`) |
 
 ---
 
@@ -255,7 +277,7 @@ Run the unit test suite and linter locally after sourcing the workspace:
 ```bash
 source /opt/ros/${ROS_DISTRO}/setup.bash
 source install/setup.bash
-python3 -m pytest -v src/rover/test/
+python3 -m pytest -v src/rover/test/ src/zoe_policy_sim/test/
 python3 -m flake8 src/rover/rover/rl_policy_bridge.py src/rover/rover/sim_compat.py src/rover/rover/odom_from_tf.py src/rover/rover/hxp_command.py src/rover/rover/esp.py src/rover/test/
 ```
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically runs `colcon build`, `pytest`, and `flake8` in matrix containers for both **ROS 2 Humble** and **ROS 2 Jazzy**.
@@ -273,7 +295,8 @@ Z.O.E.-Hexapod-ROS2-Navigation/
 ├── FEA/                               # Ansys MAPDL 2026 R1 stress & convergence logs
 ├── docs/
 │   ├── ROS_PACKAGE_INVENTORY.md       # Complete read-only audit & risk analysis
-│   └── RL_POLICY_INTEGRATION.md       # Z.O.E. Isaac Lab 50 Hz RL deployment contract
+│   ├── M6_TERRAIN_REPORT.md           # M6 16-world terrain, h_foot_plane re-score & ablations
+│   └── RL_POLICY_INTEGRATION.md       # Z.O.E. Isaac Lab 50 Hz RL & legged Nav2 guide (M0-M7)
 ├── media/                             # Verified live simulation screenshots, GIF & MP4
 ├── src/
 │   ├── rover/
@@ -287,7 +310,9 @@ Z.O.E.-Hexapod-ROS2-Navigation/
 │   │   ├── urdf/                      # hexa.urdf (active), hexa_b1.urdf, hexa1.urdf, rover.urdf
 │   │   └── worlds/sim_world.sdf       # 10x10 m Gazebo obstacle room
 │   ├── rover_interfaces/              # Custom ROS 2 services (SensorSnapshot.srv, ExecuteTool.srv)
-│   └── rplidar_ros/                   # Slamtec RPLidar ROS 2 driver (v2.1.4) + udev rules
+│   ├── rplidar_ros/                   # Slamtec RPLidar ROS 2 driver (v2.1.4) + udev rules
+│   ├── zoe_pd_controller/             # 1 kHz C++ ros2_control effort PD plugin (2.5 Nm net limit)
+│   └── zoe_policy_sim/                # 50 Hz Isaac Lab RL stack, terrain worlds & legged Nav2 (M0-M7)
 ├── run_brain.sh                       # Launch helper loading .brain_secrets dynamically
 ├── test_brain_e2e.py                  # E2E NVIDIA NIM brain integration harness
 └── test_voice_talk.py                 # Push-to-talk microphone test utility

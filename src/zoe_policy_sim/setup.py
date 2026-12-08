@@ -15,7 +15,7 @@ setup(
         ('share/' + package_name + '/urdf', glob('urdf/*')),
         ('share/' + package_name + '/worlds', glob('worlds/*.sdf')),
         ('share/' + package_name + '/worlds/terrains', glob('worlds/terrains/*')),
-        ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/config', glob('config/*')),
         (os.path.join('share', package_name, 'meshes'), glob('meshes/*.stl')),
         (os.path.join('share', package_name, 'policy', 'stage2_swtest'), glob('policy/stage2_swtest/*')),
     ],
@@ -30,6 +30,9 @@ setup(
         'console_scripts': [
             'zoe_policy_node = zoe_policy_sim.zoe_policy_node:main',
             'zoe_teleop = zoe_policy_sim.zoe_teleop:main',
+            'zoe_sim_odom_tf = zoe_policy_sim.sim_odom_tf:main',
+            'zoe_cmd_vel_mux = zoe_policy_sim.cmd_vel_mux:main',
+            'zoe_scan_tilt_filter = zoe_policy_sim.scan_tilt_filter:main',
         ],
     },
 )
