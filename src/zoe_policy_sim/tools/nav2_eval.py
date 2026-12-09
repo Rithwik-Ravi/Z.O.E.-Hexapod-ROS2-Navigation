@@ -13,6 +13,7 @@ Modes:
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from collections import defaultdict
 import json
 import math
 import os
@@ -39,7 +40,7 @@ if TOOLS_DIR not in sys.path:
 if PKG_ROOT not in sys.path:
     sys.path.insert(0, PKG_ROOT)
 
-from friction_sensitivity import stop_isolated_launch
+from friction_sensitivity import _collect_descendants, stop_isolated_launch
 from record_video import VideoFrameRecorder
 from rover.sim_compat import prepare_nav2_params
 from sim2sim_eval import quat_xyzw_to_yaw_and_tilt_deg
@@ -323,20 +324,71 @@ def run_stopping_eval(out_json: str = DEFAULT_STOP_JSON) -> Dict:
         logf.close()
 
 
-def _run_nav_trial(job: Tuple[int, str, Dict, bool, str]) -> Dict:
-    job_idx, suite, pair, record_vid, video_dir = job
-    last_exc = None
-    for attempt in range(2):
+def _classify_proc_cpu(cmd: str) -> str:
+    if 'ruby' in cmd and 'ign' in cmd:
+        return 'ign_gazebo_gui' if (' -g ' in cmd or 'gui' in cmd) else 'ign_gazebo_server'
+    if 'ign gazebo' in cmd:
+        return 'ign_gazebo_server'
+    if 'parameter_bridge' in cmd:
+        return 'parameter_bridge'
+    for name in (
+        'zoe_policy_node', 'robot_state_publisher', 'controller_server',
+        'planner_server', 'behavior_server', 'bt_navigator',
+        'velocity_smoother', 'async_slam_toolbox_node', 'lifecycle_manager',
+        'zoe_sim_odom_tf', 'zoe_cmd_vel_mux', 'zoe_scan_tilt_filter',
+        'smoother_server', 'waypoint_follower',
+    ):
+        if name in cmd:
+            return name
+    return cmd.split()[0] if cmd else 'unknown'
+
+
+def _sample_proc_cpu_tree(root_pid: int, prev: Dict[int, Tuple[int, str, float]]) -> Tuple[Dict[int, Tuple[int, str, float]], Dict[str, float]]:
+    now_t = time.monotonic()
+    clk_tck = os.sysconf(os.sysconf_names['SC_CLK_TCK'])
+    pids = _collect_descendants(root_pid)
+    new_prev: Dict[int, Tuple[int, str, float]] = {}
+    per_label: Dict[str, float] = defaultdict(float)
+    for pid in pids:
         try:
-            return _run_nav_trial_once((job_idx + attempt * 40, suite, pair, record_vid, video_dir))
+            with open(f'/proc/{pid}/stat', 'r', encoding='utf-8') as f:
+                raw = f.read()
+            rparen = raw.rfind(')')
+            rest = raw[rparen + 2:].split()
+            ticks = int(rest[11]) + int(rest[12])
+            with open(f'/proc/{pid}/cmdline', 'rb') as cf:
+                cmd = cf.read().replace(b'\x00', b' ').decode('utf-8', errors='replace').strip()
+        except Exception:
+            continue
+        new_prev[pid] = (ticks, cmd, now_t)
+        if pid in prev:
+            dt = max(1e-6, now_t - prev[pid][2])
+            cpu_pct = 100.0 * ((ticks - prev[pid][0]) / float(clk_tck)) / dt
+            if cpu_pct >= 0.0:
+                per_label[_classify_proc_cpu(cmd)] += cpu_pct
+    return new_prev, dict(per_label)
+
+
+def _run_nav_trial(job: Tuple) -> Dict:
+    if len(job) == 5:
+        job_idx, suite, pair, record_vid, video_dir = job
+        single_thread_blas, sample_cpu = True, False
+    else:
+        job_idx, suite, pair, record_vid, video_dir, single_thread_blas, sample_cpu = job
+    last_exc = None
+    for attempt in range(3):
+        try:
+            return _run_nav_trial_once(
+                (job_idx + attempt * 40, suite, pair, record_vid, video_dir, single_thread_blas, sample_cpu)
+            )
         except Exception as exc:
             last_exc = exc
             time.sleep(0.5)
     raise RuntimeError(f'Trial {suite}_r{pair["id"]} failed after 2 attempts: {last_exc}')
 
 
-def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
-    job_idx, suite, pair, record_vid, video_dir = job
+def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str, bool, bool]) -> Dict:
+    job_idx, suite, pair, record_vid, video_dir, single_thread_blas, sample_cpu = job
     tid = pair['id']
     tag = f'{suite}_r{tid}_j{job_idx}'
     rt = f'/tmp/zoe_m7_rt_{tag}'
@@ -353,6 +405,7 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
         f'bridge_chase_camera:={"true" if record_vid else "false"}',
         'use_slam:=true', 'use_nav2:=true', 'use_scan_tilt_filter:=true',
         'publish_3d_attitude_tf:=true', 'sim:=true', 'delay:=0', 'stand_ramp_sec:=2.0',
+        f'single_thread_blas:={"true" if single_thread_blas else "false"}',
         f'spawn_x:={pair["start_x"]:.4f}', f'spawn_y:={pair["start_y"]:.4f}',
         'spawn_z:=0.1620', f'spawn_yaw:={pair["start_yaw"]:.6f}',
         f'runtime_dir:={rt}',
@@ -430,7 +483,7 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
     try:
         t_wall0 = time.monotonic()
         bt_active = False
-        while rclpy.ok() and (time.monotonic() - t_wall0) < 90.0:
+        while rclpy.ok() and (time.monotonic() - t_wall0) < 150.0:
             rclpy.spin_once(node, timeout_sec=0.05)
             if not bt_active and bt_cli.service_is_ready():
                 fut = bt_cli.call_async(GetState.Request())
@@ -475,7 +528,7 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
         state['t0_sim'] = node.get_clock().now().nanoseconds * 1e-9
         state['active'] = True
         send_fut = nav_ac.send_goal_async(goal_msg)
-        while rclpy.ok() and not send_fut.done() and (time.monotonic() - t_wall0) < 120.0:
+        while rclpy.ok() and not send_fut.done() and (time.monotonic() - t_wall0) < 180.0:
             rclpy.spin_once(node, timeout_sec=0.02)
         goal_handle = send_fut.result()
         if not goal_handle or not goal_handle.accepted:
@@ -483,8 +536,19 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
 
         res_fut = goal_handle.get_result_async()
         nav_status = 'UNKNOWN'
+        prev_proc: Dict[int, Tuple[int, str, float]] = {}
+        last_cpu_t = time.monotonic()
+        t_nav_wall0 = time.monotonic()
+        cpu_hist: Dict[str, List[float]] = defaultdict(list)
+        if sample_cpu:
+            prev_proc, _ = _sample_proc_cpu_tree(proc.pid, {})
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.02)
+            if sample_cpu and (time.monotonic() - last_cpu_t) >= 1.0:
+                prev_proc, deltas = _sample_proc_cpu_tree(proc.pid, prev_proc)
+                for k, v in deltas.items():
+                    cpu_hist[k].append(v)
+                last_cpu_t = time.monotonic()
             sim_el = (node.get_clock().now().nanoseconds * 1e-9) - state['t0_sim']
             if res_fut.done():
                 st = res_fut.result().status
@@ -495,6 +559,10 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
                 break
             if sim_el >= 120.0:
                 nav_status = 'TIMEOUT_120S'
+                break
+            if (time.monotonic() - t_nav_wall0) >= 450.0:
+                nav_status = 'WALL_TIMEOUT_450S'
+                break
                 try:
                     cancel_fut = goal_handle.cancel_goal_async()
                     t_c = time.monotonic()
@@ -514,7 +582,7 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
         success = (dist_err <= 0.20) and (not collided) and (not fell) and (sim_dur <= 120.0)
         jitter = _compute_jitter_stats(state['time_pairs'])
 
-        return {
+        out_row = {
             'suite': suite,
             'id': tid,
             'pair': pair,
@@ -530,6 +598,12 @@ def _run_nav_trial_once(job: Tuple[int, str, Dict, bool, str]) -> Dict:
             'video_path': video_path,
             'jitter': jitter,
         }
+        if sample_cpu and cpu_hist:
+            out_row['cpu_pct_mean_by_node'] = {
+                k: round(float(np.mean(v)), 2) for k, v in sorted(cpu_hist.items(), key=lambda kv: -np.mean(kv[1]))
+            }
+            out_row['total_cpu_pct_mean'] = round(sum(out_row['cpu_pct_mean_by_node'].values()), 2)
+        return out_row
     finally:
         if recorder is not None:
             recorder.close()
@@ -546,7 +620,7 @@ def _summarize_suite(suite_name: str, runs: List[Dict]) -> Dict:
     p99_sims = [r['jitter']['sim_period_err_p99_ms'] for r in runs if r.get('jitter')]
     p99_walls = [r['jitter']['wall_period_err_vs_expected_p99_ms'] for r in runs if r.get('jitter')]
     rtfs = [r['jitter']['rtf'] for r in runs if r.get('jitter')]
-    return {
+    out = {
         'suite': suite_name,
         'runs': n,
         'successes': k,
@@ -563,6 +637,13 @@ def _summarize_suite(suite_name: str, runs: List[Dict]) -> Dict:
         'wall_period_err_vs_expected_p99_ms_mean': float(np.mean(p99_walls)) if p99_walls else 0.0,
         'per_run': runs,
     }
+    cpu_runs = [r['cpu_pct_mean_by_node'] for r in runs if r.get('cpu_pct_mean_by_node')]
+    if cpu_runs:
+        all_keys = sorted({k for c in cpu_runs for k in c.keys()})
+        cpu_agg = {k: round(float(np.mean([c.get(k, 0.0) for c in cpu_runs])), 2) for k in all_keys}
+        out['cpu_pct_mean_by_node'] = dict(sorted(cpu_agg.items(), key=lambda kv: -kv[1]))
+        out['total_cpu_pct_mean'] = round(sum(out['cpu_pct_mean_by_node'].values()), 2)
+    return out
 
 
 def main():
@@ -574,6 +655,9 @@ def main():
     parser.add_argument('--video-dir', type=str, default=DEFAULT_VIDEO_DIR)
     parser.add_argument('--out-stop', type=str, default=DEFAULT_STOP_JSON)
     parser.add_argument('--out-nav', type=str, default=DEFAULT_NAV_JSON)
+    parser.add_argument('--single-thread-blas', choices=['true', 'false'], default='true')
+    parser.add_argument('--no-video', action='store_true')
+    parser.add_argument('--sample-cpu', action='store_true')
     args = parser.parse_args()
 
     # Pre-create Humble Nav2 YAML before launching concurrent workers to avoid tmp write races
@@ -611,8 +695,11 @@ def main():
             print(f'\n=== Running M7 Suite [{sname}] ({len(pending)} pending / {len(pairs)} total, {args.workers} workers) ===', flush=True)
             jobs = []
             for p in pending:
-                rec = (p['id'] < 5)
-                jobs.append((job_counter, sname, p, rec, args.video_dir))
+                rec = (not args.no_video) and (p['id'] < 5)
+                jobs.append((
+                    job_counter, sname, p, rec, args.video_dir,
+                    (args.single_thread_blas == 'true'), bool(args.sample_cpu),
+                ))
                 job_counter += 1
 
             with ProcessPoolExecutor(max_workers=args.workers) as ex:

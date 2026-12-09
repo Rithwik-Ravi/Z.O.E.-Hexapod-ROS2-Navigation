@@ -56,6 +56,7 @@ def _launch_setup(context, *args, **kwargs):
     run_policy = _cfg('run_policy').lower() == 'true'
     use_scan_tilt_filter = _cfg('use_scan_tilt_filter').lower() == 'true'
     publish_3d_attitude_tf = _cfg('publish_3d_attitude_tf').lower() == 'true'
+    single_thread_blas = _cfg('single_thread_blas').lower() == 'true'
 
     sim_flag = _cfg('sim').lower() == 'true'
     delay_steps = int(_cfg('delay'))
@@ -126,7 +127,18 @@ def _launch_setup(context, *args, **kwargs):
     if bridge_chase_camera:
         bridge_args.append(f'/chase_camera/image@sensor_msgs/msg/Image[{ns}.Image')
 
+    blas_env = (
+        [
+            SetEnvironmentVariable(name='OPENBLAS_NUM_THREADS', value='1'),
+            SetEnvironmentVariable(name='OMP_NUM_THREADS', value='1'),
+            SetEnvironmentVariable(name='MKL_NUM_THREADS', value='1'),
+        ]
+        if single_thread_blas
+        else [SetEnvironmentVariable(name='ZOE_DISABLE_SINGLE_THREAD_BLAS', value='1')]
+    )
+
     actions = [
+        *blas_env,
         SetEnvironmentVariable(
             name='IGN_GAZEBO_RESOURCE_PATH',
             value=f"{models_share_parent}:{os.environ.get('IGN_GAZEBO_RESOURCE_PATH', '')}",
@@ -432,6 +444,7 @@ def generate_launch_description():
         DeclareLaunchArgument('params_file', default_value=''),
         DeclareLaunchArgument('slam_params_file', default_value=''),
         DeclareLaunchArgument('policy_dir', default_value=''),
+        DeclareLaunchArgument('single_thread_blas', default_value='true'),
         OpaqueFunction(function=_launch_setup),
     ])
 

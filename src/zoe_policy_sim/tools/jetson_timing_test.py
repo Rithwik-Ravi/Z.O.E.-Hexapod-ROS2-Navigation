@@ -13,9 +13,17 @@ import ctypes
 import json
 import multiprocessing as mp
 import os
+import platform
 import statistics
+import subprocess
+import sys
 import time
 from typing import Dict, List
+
+if '--allow-multithread-blas' not in sys.argv:
+    for _env_k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
+        os.environ.setdefault(_env_k, '1')
+
 import numpy as np
 
 from zoe_policy_sim.action_pipeline import ActionPipeline
@@ -46,6 +54,36 @@ def _try_enable_realtime(priority: int, lock_memory: bool) -> Dict:
         except Exception as exc:
             status['errors'].append(f'mlockall unavailable: {exc}')
     return status
+
+
+def _collect_system_metadata() -> Dict:
+    """Collect host/Jetson hardware, OS, affinity, and BLAS-thread settings."""
+    meta: Dict = {
+        'platform': platform.platform(),
+        'machine': platform.machine(),
+        'python_version': platform.python_version(),
+        'cpu_count': os.cpu_count(),
+        'sched_affinity': sorted(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else [],
+        'omp_env': {
+            'OPENBLAS_NUM_THREADS': os.environ.get('OPENBLAS_NUM_THREADS', ''),
+            'OMP_NUM_THREADS': os.environ.get('OMP_NUM_THREADS', ''),
+            'MKL_NUM_THREADS': os.environ.get('MKL_NUM_THREADS', ''),
+        },
+        'ros_distro': os.environ.get('ROS_DISTRO', ''),
+    }
+    tegra_rel = '/etc/nv_tegra_release'
+    if os.path.exists(tegra_rel):
+        try:
+            with open(tegra_rel, 'r', encoding='utf-8') as f:
+                meta['nv_tegra_release'] = f.read().strip()
+        except Exception:
+            pass
+    try:
+        out = subprocess.check_output(['nvpmodel', '-q'], stderr=subprocess.STDOUT, text=True, timeout=2.0)
+        meta['nvpmodel'] = ' | '.join(line.strip() for line in out.splitlines() if line.strip())
+    except Exception:
+        pass
+    return meta
 
 
 def _cpu_stress_worker(stop_evt: mp.Event) -> None:
@@ -140,6 +178,7 @@ def run_benchmark(args: argparse.Namespace) -> Dict:
     compute_ms = compute_ns.astype(np.float64) * 1e-6
 
     report = {
+        'system': _collect_system_metadata(),
         'hz': float(args.hz),
         'duration_s': float(args.duration),
         'steps': total_steps,
@@ -193,11 +232,18 @@ def main():
     parser.add_argument('--rt-priority', type=int, default=80)
     parser.add_argument('--mlock', action='store_true')
     parser.add_argument('--use-onnx', action='store_true')
+    parser.add_argument('--allow-multithread-blas', action='store_true',
+                        help='Do not force single-thread BLAS env vars (for comparison only)')
+    parser.add_argument('--compact', action='store_true',
+                        help='Print compact single-line JSON for easy copy-paste')
     parser.add_argument('--out', default='/tmp/jetson_timing_report.json')
     args = parser.parse_args()
 
     rep = run_benchmark(args)
-    print(json.dumps(rep, indent=2))
+    if args.compact:
+        print(json.dumps(rep, separators=(',', ':')))
+    else:
+        print(json.dumps(rep, indent=2))
 
 
 if __name__ == '__main__':

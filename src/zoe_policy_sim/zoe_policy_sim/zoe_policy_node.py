@@ -13,6 +13,13 @@ import json
 import math
 import os
 import time
+
+# Pin BLAS/OMP threads to 1 before importing numpy unless explicitly disabled for R2 attribution
+if os.environ.get('ZOE_DISABLE_SINGLE_THREAD_BLAS', '0') != '1':
+    os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+    os.environ.setdefault('OMP_NUM_THREADS', '1')
+    os.environ.setdefault('MKL_NUM_THREADS', '1')
+
 from typing import Dict, List, Optional, Tuple
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Twist

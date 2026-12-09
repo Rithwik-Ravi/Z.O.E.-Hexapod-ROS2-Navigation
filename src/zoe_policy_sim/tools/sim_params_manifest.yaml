@@ -62,3 +62,42 @@ policy:
     vy_m_s: [-0.20, 0.20]
     wz_rad_s: [-0.60, 0.60]
 
+r3_terrain_parity_candidates:
+  note: "Report-only temporary candidates tested in /tmp/zoe_r3_parity/ via r3_terrain_parity.py; baseline hexa_rl.urdf and worlds/terrains/*.sdf remain frozen."
+  isaac_reference:
+    source: "SpdrBot-main/source/.../env_cfg_terrain.py + hexa/config.yaml + test/r3_isaac_step_climb.json"
+    foot_collider: "convex_hull (NFOOT STL)"
+    friction_combine_mode: "multiply (1.0 * 1.0 = 1.0 effective mu)"
+    contact_offset_rest_offset: "PhysX default (null USD override)"
+    steps_up_2cm_dump:
+      progress_ratio: 1.227
+      torque_peak_nm: 2.5
+      torque_rms_nm: 1.552
+      torque_sat_ge_2p375nm_pct: 21.4
+      foot_peak_fz_n: 34.45
+      foot_peak_ft_n: 25.51
+      stance_ft_over_fz_p95: 0.221
+  candidates:
+    cand_a_cone_sphere_proxy:
+      change: "NFOOT{1..6} collision replaced by 12 mm tip sphere + 14 mm mid sphere + 16 mm upper cylinder along r_tip (mu=0.5)"
+      isaac_rationale: "Approximates NFOOT STL convex_hull (hexa/config.yaml) without 5,810-tri STL mesh slowdown (0.019x RTF)"
+      results_10runs:
+        steps_up_2cm: {succ: "4/10", surv: "4/10", prog_pct: 72.2}
+        steps_up_3cm: {succ: "1/10", surv: "2/10", prog_pct: 46.7}
+        steps_up_4cm: {succ: "0/10", surv: "2/10", prog_pct: 39.0}
+    cand_b_foot_mu_1p0:
+      change: "NFOOT{1..6} mu=mu2=1.0 (baseline 10 mm sphere)"
+      isaac_rationale: "Matches PhysX friction_combine_mode='multiply' (1.0 * 1.0 = 1.0) under DARTsim min(mu1, mu2)"
+      results_10runs:
+        steps_up_2cm: {succ: "0/10", surv: "9/10", prog_pct: 38.8}
+        steps_up_3cm: {succ: "0/10", surv: "10/10", prog_pct: 36.6}
+        steps_up_4cm: {succ: "0/10", surv: "10/10", prog_pct: 36.9}
+    cand_c_contact_kp1e5_kd50:
+      change: "Terrain SDF contact stiffness kp=1e5, kd=50 (10x softer than baseline kp=1e6, kd=100; baseline 10 mm sphere, mu=0.5)"
+      isaac_rationale: "Tests PhysX compliant/solver-penetration contact equivalence at dt=0.5 ms"
+      results_10runs:
+        steps_up_2cm: {succ: "1/10", surv: "1/10", prog_pct: 63.2}
+        steps_up_3cm: {succ: "1/10", surv: "5/10", prog_pct: 43.7}
+        steps_up_4cm: {succ: "0/10", surv: "3/10", prog_pct: 38.9}
+
+

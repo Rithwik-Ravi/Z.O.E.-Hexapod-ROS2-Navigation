@@ -179,7 +179,7 @@ class TerrainMonitorNode(Node):
 
 def _run_terrain_episode(job: Tuple[int, str, int, float, float, str, Dict, Dict]) -> Dict:
     job_idx, world_name, run_idx, y_off, yaw_deg, video_dir, meta, opts = job
-    sdf_path = os.path.join(WORLDS_DIR, f'{world_name}.sdf')
+    sdf_path = str(opts.get('world_sdf', '')) or os.path.join(WORLDS_DIR, f'{world_name}.sdf')
     x0, y0_base, z0 = meta['spawn']
     y0 = y0_base + y_off
     yaw_rad = math.radians(yaw_deg)

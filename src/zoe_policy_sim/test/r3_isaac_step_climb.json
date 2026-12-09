@@ -1,0 +1,66 @@
+{
+  "sim_dt_s": 0.005,
+  "decimation": 4,
+  "step_height_m": 0.02,
+  "tread_width_m": 0.28,
+  "duration_s": 20.0,
+  "final_x_m": 3.683119773864746,
+  "net_dx_m": 3.6824444883386604,
+  "progress_ratio": 1.2274814961128868,
+  "final_z_m": 0.23512163758277893,
+  "max_tilt_deg": 179.81025436480667,
+  "mean_tilt_deg": 175.35514799770039,
+  "torque_peak_abs_nm": 2.5,
+  "torque_rms_nm": 1.5521248579025269,
+  "torque_sat_frac_ge_2p375nm": 0.21394444444444444,
+  "torque_peak_by_group_nm": {
+    "coxa": 2.5,
+    "thigh": 2.5,
+    "foot": 2.5
+  },
+  "foot_force_peak_fz_n": 34.45064163208008,
+  "foot_force_peak_ft_n": 25.511919021606445,
+  "foot_stance_ft_over_fz_p95": 0.22102090120315546,
+  "foot_stance_ft_over_fz_max": 6.141446590423584,
+  "usd_physics": {
+    "foot_collision_prims": [
+      {
+        "prim_path": "/World/envs/env_0/Robot/NFOOT6/collisions",
+        "contact_offset": null,
+        "rest_offset": null,
+        "torsional_patch_radius": null
+      },
+      {
+        "prim_path": "/World/envs/env_0/Robot/NFOOT1/collisions",
+        "contact_offset": null,
+        "rest_offset": null,
+        "torsional_patch_radius": null
+      },
+      {
+        "prim_path": "/World/envs/env_0/Robot/NFOOT5/collisions",
+        "contact_offset": null,
+        "rest_offset": null,
+        "torsional_patch_radius": null
+      },
+      {
+        "prim_path": "/World/envs/env_0/Robot/NFOOT4/collisions",
+        "contact_offset": null,
+        "rest_offset": null,
+        "torsional_patch_radius": null
+      },
+      {
+        "prim_path": "/World/envs/env_0/Robot/NFOOT3/collisions",
+        "contact_offset": null,
+        "rest_offset": null,
+        "torsional_patch_radius": null
+      },
+      {
+        "prim_path": "/World/envs/env_0/Robot/NFOOT2/collisions",
+        "contact_offset": null,
+        "rest_offset": null,
+        "torsional_patch_radius": null
+      }
+    ],
+    "num_foot_collision_prims": 6
+  }
+}

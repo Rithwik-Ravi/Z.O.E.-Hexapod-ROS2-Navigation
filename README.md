@@ -7,7 +7,7 @@
 [![Gazebo: Fortress | Harmonic](https://img.shields.io/badge/Gazebo-Fortress%20%7C%20Harmonic-FF6F00?logo=gazebo&logoColor=white)](https://gazebosim.org/)
 [![Nav2 & SLAM Toolbox](https://img.shields.io/badge/Navigation-Nav2%20%2B%20SLAM%20Toolbox-168f77)](#navigation--slam-architecture)
 [![NVIDIA NIM AI Brain](https://img.shields.io/badge/AI%20Brain-NVIDIA%20NIM-76B900?logo=nvidia&logoColor=white)](#4-autonomous-ai-brain-zoe)
-[![Unit Tests](https://img.shields.io/badge/Tests-42%20Passed%20%281%20Skipped%29-brightgreen)](src/zoe_policy_sim/test/)
+[![Unit Tests](https://img.shields.io/badge/Tests-45%20Passed%20%281%20Skipped%29-brightgreen)](src/zoe_policy_sim/test/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
 
 **Z.O.E.** (Zone Operational Entity) Hexapod ROS 2 Navigation is the full-stack autonomy, mapping, simulation, and hardware-bridge repository for the 18-degree-of-freedom (18-DOF) Z.O.E. hexapod robot. It integrates **ROS 2 (Humble & Jazzy)**, **Gazebo Sim (Ignition Fortress & Harmonic)**, **SLAM Toolbox**, **Nav2**, an **ESP32 serial servo bridge**, an **NVIDIA NIM** natural-language/vision tool-calling brain, and a 50 Hz **RL policy deployment bridge** aligned with [`Rithwik-Ravi/Z.O.E.-Hexapod-Isaac-Lab-Reinforced-Learning`](https://github.com/Rithwik-Ravi/Z.O.E.-Hexapod-Isaac-Lab-Reinforced-Learning).
@@ -171,13 +171,12 @@ map (slam_toolbox)
 
 ### System Requirements
 - **OS**: Ubuntu 22.04 LTS (**ROS 2 Humble** + Ignition Gazebo 6) or Ubuntu 24.04 LTS (**ROS 2 Jazzy** + Gazebo Harmonic)
-- **ROS 2 Packages**: `nav2_bringup`, `slam_toolbox`, `ros_gz_sim`, `ros_gz_bridge`, `robot_state_publisher`, `rviz2`, `tf2_tools`
-- **Python Packages**: `numpy`, `opencv-python`, `pyserial`, `pyyaml` (optional for AI/voice: `openai`, `SpeechRecognition`, `spd-say`, `alsa-utils`)
+- **ROS 2 Packages**: `nav2_bringup`, `slam_toolbox`, `ros_gz_sim`, `ros_gz_bridge`, `ign_ros2_control` (Humble) / `gz_ros2_control` (Jazzy), `ros2_control`, `ros2_controllers`, `controller_manager`, `joint_state_broadcaster`, `robot_state_publisher`, `xacro`, `rviz2`, `tf2_tools`
+- **Python Packages**: `numpy`, `opencv-python`, `pyserial`, `pyyaml`, `scipy` (optional for AI/voice: `openai`, `SpeechRecognition`, `spd-say`, `alsa-utils`)
 
 ```bash
-# 1. Clone into a ROS 2 workspace
-mkdir -p ~/zoe_ros2_ws/src && cd ~/zoe_ros2_ws/src
-git clone https://github.com/Rithwik-Ravi/Z.O.E.-Hexapod-ROS2-Navigation.git .
+# 1. Clone the repository directly as a ROS 2 workspace (repo already contains src/)
+git clone --branch feature/isaac-policy-gazebo https://github.com/Rithwik-Ravi/Z.O.E.-Hexapod-ROS2-Navigation.git ~/zoe_ros2_ws
 
 # 2. Install system dependencies via rosdep (replace $ROS_DISTRO with humble or jazzy)
 cd ~/zoe_ros2_ws
@@ -185,10 +184,11 @@ source /opt/ros/${ROS_DISTRO}/setup.bash
 rosdep update
 rosdep install --from-paths src --ignore-src -r -y
 
-# 3. Build the workspace (rover_interfaces, rplidar_ros, rover)
+# 3. Build all 5 packages (rover_interfaces, rplidar_ros, zoe_pd_controller, rover, zoe_policy_sim)
 colcon build --symlink-install
 source install/setup.bash
 ```
+*(See [`docs/QUICKSTART.md`](docs/QUICKSTART.md) for standalone copy-paste commands, headless options, and scripted `/cmd_vel` examples.)*
 
 ---
 
@@ -230,12 +230,16 @@ ros2 topic pub --once /brain/query std_msgs/msg/String \
 ```
 
 ### 5. 50 Hz Legged RL Policy & Legged Nav2 (Gazebo Sim)
-Launch the 5.00 kg legged RL hexapod in Ignition Gazebo Fortress with keyboard teleop:
+Launch the 5.00 kg legged RL hexapod in Ignition Gazebo Fortress with keyboard teleop (`OPENBLAS_NUM_THREADS=1` / `OMP_NUM_THREADS=1` / `MKL_NUM_THREADS=1` are pinned automatically inside `zoe_policy_node` and all `zoe_policy_sim` launch files):
 ```bash
 # Terminal 1: Flat-world 50 Hz RL policy + 1 kHz C++ PD controller
 ros2 launch zoe_policy_sim gz_policy.launch.py gui:=true
-# Terminal 2: 20 Hz keyboard teleop (w/s/a/d/q/e, arrows, Space/x)
+# Headless variant (e.g., CI / scripted walking):
+ros2 launch zoe_policy_sim gz_policy.launch.py gui:=false headless:=true stand_ramp_sec:=2.0
+# Terminal 2: 20 Hz keyboard teleop (interactive TTY), OR publish /cmd_vel directly:
 ros2 run zoe_policy_sim zoe_teleop
+# Scripted /cmd_vel walk (wait until /zoe_policy/mode == WALK; > 2 Hz avoids 0.5 s timeout):
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.15, y: 0.0, z: 0.0}, angular: {z: 0.0}}"
 ```
 Launch the full sensorized legged Nav2 + SLAM Toolbox stack (RPLidar A1M8, RealSense D435, SIM-ONLY GT odom, 3D attitude TF, scan-tilt floor filter, holonomic DWB, `/cmd_vel` mux):
 ```bash
@@ -261,8 +265,8 @@ All checks below were executed directly against this codebase on **Ubuntu 22.04.
 
 | Check | Result | Measured Output |
 |---|---|---|
-| **Workspace Build (`colcon build --symlink-install`)** | **PASS** | All 3 packages (`rover_interfaces`, `rplidar_ros`, `rover`) built cleanly in `29.2 s` |
-| **Unit Test Suite (`python3 -m pytest -v src/rover/test/ src/zoe_policy_sim/test/`)** | **17 / 17 PASS** | `0.76 s` across IK geometry, ESP mapping, body-frame odom rotation, frontier clustering, and 63-D RL bridge contract |
+| **Workspace Build (`colcon build --symlink-install`)** | **PASS** | All **5** packages (`rover_interfaces`, `rplidar_ros`, `zoe_pd_controller`, `rover`, `zoe_policy_sim`) built cleanly from scratch |
+| **Unit Test Suite (`python3 -m pytest -v src/rover/test/ src/zoe_policy_sim/test/`)** | **45 / 45 PASS (1 Skipped)** | `17` `rover` tests + `28` `zoe_policy_sim` tests passed; `1` skipped (`test_onnx_parity_with_reference_rollout`, `onnxruntime` absent) |
 | **Python Lint (`flake8`)** | **PASS** | 0 errors across updated modules and test suite (`.flake8`, max line length 120) |
 | **Live Nav2 + SLAM Simulation (`sim_navigation.launch.py`)** | **PASS** | All 7 Nav2 lifecycle nodes reached `active [3]`; `NavigateToPose (1.4, -1.0)` finished with `status: SUCCEEDED` (`0` recoveries, final `/odom`: `x=1.290 m, y=-0.909 m`) |
 | **Legged RL Gates `S0–S4` (`zoe_policy_sim` + `zoe_pd_controller`)** | **PASS (S3 partial)** | NumPy MLP parity `5.96e-7`; 5.00 kg URDF FK `<= 0.0003 mm`; 30 s stand `0.1426 m` (`0.028°` tilt); S4 `0/51` falls + `0/60` falls across `mu ∈ {0.4, 0.8, 1.2}` |
